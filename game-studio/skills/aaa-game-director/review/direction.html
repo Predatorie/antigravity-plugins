@@ -1,0 +1,86 @@
+<title>{{GAME}} Directions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  Template for pass mode step 7 (aaa-game-director/pass.md): 3-4 art directions, the same
+  3 shots of each. The pass fills the JSON in #direction-data (shots as
+  data: URIs of half-size JPGs), and {{GAME}} in <title>. The user replies with a letter in chat.
+-->
+<style>
+  /* Layout: one band per direction, its three shots in a row, its traits under them. */
+  :root {
+    --bg: #f3f4f6; --panel: #ffffff; --fg: #15171c; --muted: #5a606c; --line: #d9dce2;
+    --font-head: "Space Grotesk", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0f1115; --panel: #171a20; --fg: #e8eaee; --muted: #9aa1ad; --line: #2a2f38; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --panel: #171a20; --fg: #e8eaee; --muted: #9aa1ad; --line: #2a2f38; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-body);
+    padding-block: 24px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 1200px; margin: 0 auto; display: grid; gap: 32px; }
+  main > *, .shot, .direction { min-width: 0; }
+  h1, h2 { font-family: var(--font-head); text-wrap: balance; margin: 0; }
+  h1 { font-size: 1.8rem; } h2 { font-size: 1.25rem; }
+  .muted { color: var(--muted); }
+  .direction { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
+  figure img { width: 100%; border: 1px solid var(--line); background: var(--panel); }
+  figcaption { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+  dt { color: var(--muted); } dd { margin: 0; min-width: 0; }
+  ol { margin: 0; padding-left: 1.2em; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+
+<script type="application/json" id="direction-data">
+{
+  "game": "{{GAME}}",
+  "now": [ { "name": "title", "src": "" }, { "name": "play-busy", "src": "" }, { "name": "pause", "src": "" } ],
+  "directions": [
+    {
+      "letter": "A", "name": "{{NAME}}",
+      "shots": [ { "name": "title", "src": "" }, { "name": "play-busy", "src": "" }, { "name": "pause", "src": "" } ],
+      "traits": { "UI material": "", "Palette and grading": "", "Light": "", "Motion": "", "Sound": "" }
+    },
+    {
+      "letter": "B", "name": "{{NAME}}",
+      "shots": [ { "name": "title", "src": "" }, { "name": "play-busy", "src": "" }, { "name": "pause", "src": "" } ],
+      "traits": { "UI material": "", "Palette and grading": "", "Light": "", "Motion": "", "Sound": "" }
+    }
+  ],
+  "asks": [ "Example: source a paper texture pack for the HUD frames" ]
+}
+</script>
+
+<main id="page"></main>
+
+<script>
+  const data = JSON.parse(document.getElementById("direction-data").textContent);
+  const root = document.getElementById("page");
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    for (const kid of kids) n.append(kid);
+    return n;
+  };
+  root.append(el("header", {},
+    el("h1", {}, data.game + ": pick a direction"),
+    el("p", { class: "muted" }, "Reply in chat with the letter you want. Each direction shows the same three shots.")));
+  const shotRow = (prefix, list) => el("div", { class: "shots" }, ...list.map(s => s.src
+    ? el("figure", {}, el("img", { src: s.src, alt: prefix + " " + s.name }), el("figcaption", {}, s.name))
+    : el("figure", {}, el("figcaption", {}, s.name + ": not captured"))));
+  if (data.now && data.now.length) {
+    root.append(el("section", { class: "direction" }, el("h2", {}, "The game now"), shotRow("Now", data.now)));
+  }
+  for (const d of data.directions) {
+    const shots = shotRow(d.letter, d.shots);
+    const traits = el("dl", {});
+    for (const [k, v] of Object.entries(d.traits)) traits.append(el("dt", {}, k), el("dd", {}, v));
+    root.append(el("section", { class: "direction" }, el("h2", {}, d.letter + ". " + d.name), shots, traits));
+  }
+  root.append(el("section", {}, el("h2", {}, "Asks so far"), el("ol", {}, ...data.asks.map(a => el("li", {}, a)))));
+</script>

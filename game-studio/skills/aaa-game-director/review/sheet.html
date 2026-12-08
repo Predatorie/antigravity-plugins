@@ -1,0 +1,108 @@
+<title>{{GAME}} Pass Sheet</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  Template for pass mode steps 9 and 16 (aaa-game-director/pass.md).
+  The pass fills two places: {{GAME}} in <title>, and the JSON in #pass-data: shots (before, after and target
+  as data: URIs of the half-size JPGs), checks, scores and asks. The page renders from it.
+-->
+<style>
+  /* Layout: one column; each shot is a row of before | after | target, then checks, scores, asks. */
+  :root {
+    --bg: #f3f4f6; --panel: #ffffff; --fg: #15171c; --muted: #5a606c;
+    --line: #d9dce2; --pass: #1f7a4a; --fail: #b3261e; --warn: #8a5a00;
+    --font-head: "Space Grotesk", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg: #0f1115; --panel: #171a20; --fg: #e8eaee; --muted: #9aa1ad;
+    --line: #2a2f38; --pass: #5cc48a; --fail: #f2766c; --warn: #e3b25a; color-scheme: dark } }
+  :root[data-theme="dark"] {
+    --bg: #0f1115; --panel: #171a20; --fg: #e8eaee; --muted: #9aa1ad;
+    --line: #2a2f38; --pass: #5cc48a; --fail: #f2766c; --warn: #e3b25a; color-scheme: dark }
+  body { background: var(--bg); color: var(--fg); font: 15px/1.5 var(--font-body);
+    padding-block: 24px 48px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  main { max-width: 1200px; margin: 0 auto; display: grid; gap: 32px; }
+  main > *, .shot, .direction { min-width: 0; }
+  h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; }
+  h1 { font-size: 1.8rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1rem; }
+  .muted { color: var(--muted); }
+  .shot { display: grid; gap: 8px; }
+  .trio { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  figure { margin: 0; display: grid; gap: 4px; min-width: 0; }
+  figure img { width: 100%; border: 1px solid var(--line); background: var(--panel); }
+  figcaption { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .stand-in { color: var(--warn); }
+  .table { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .ok { color: var(--pass); font-weight: 600; } .bad { color: var(--fail); font-weight: 600; }
+  ol { margin: 0; padding-left: 1.2em; }
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@600&display=swap">
+
+<script type="application/json" id="pass-data">
+{
+  "game": "{{GAME}}",
+  "stage": "Hero slice",
+  "direction": "{{DIRECTION}}",
+  "shots": [
+    { "name": "play-busy", "before": "", "after": "", "target": "", "standIns": [] }
+  ],
+  "checks": [
+    { "check": "contrast HUD score", "result": "ok contrast 5.10:1 >= 4.5:1", "state": "pass" },
+    { "check": "loudness play-busy", "result": "short film: 19 s", "state": "not run" }
+  ],
+  "scores": [
+    { "item": "A1 Greyscale test", "before": 1, "after": 2, "evidence": "captures/after/play-busy.jpg" }
+  ],
+  "asks": [ "Example: source a paper texture pack for the HUD frames" ]
+}
+</script>
+
+<main id="sheet"></main>
+
+<script>
+  const data = JSON.parse(document.getElementById("pass-data").textContent);
+  const STATE_CLASS = { "pass": "ok", "fail": "bad", "not run": "muted" };
+  const root = document.getElementById("sheet");
+  const el = (tag, attrs = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    for (const kid of kids) n.append(kid);
+    return n;
+  };
+  // A missing target was never made; a missing before or after is a capture gap.
+  const frame = (label, src, missing) => src
+    ? el("figure", {}, el("img", { src, alt: label }), el("figcaption", {}, label))
+    : el("figure", {}, el("figcaption", {}, label + ": " + missing));
+
+  root.append(el("header", {},
+    el("h1", {}, data.game + ": " + data.stage),
+    el("p", { class: "muted" }, "Direction: " + data.direction)));
+
+  const shots = el("section", {}, el("h2", {}, "Before, after, target"));
+  for (const s of data.shots) {
+    const box = el("div", { class: "shot" }, el("h3", {}, s.name));
+    box.append(el("div", { class: "trio" },
+      frame("Before", s.before, "not captured"), frame("After", s.after, "not captured"),
+      frame("Target", s.target, "none made")));
+    for (const note of s.standIns || []) box.append(el("p", { class: "stand-in" }, "Stand-in: " + note));
+    shots.append(box);
+  }
+  root.append(shots);
+
+  const table = (head, rows) => {
+    const t = el("table", {}, el("tr", {}, ...head.map(h => el("th", {}, h))));
+    for (const r of rows) t.append(el("tr", {}, ...r.map(c => c instanceof Node ? el("td", {}, c) : el("td", {}, String(c)))));
+    return el("div", { class: "table" }, t);
+  };
+  root.append(el("section", {}, el("h2", {}, "Measured checks"),
+    table(["Check", "Result", ""], data.checks.map(c =>
+      [c.check, c.result, el("span", { class: STATE_CLASS[c.state] || "muted" }, c.state)]))));
+  root.append(el("section", {}, el("h2", {}, "Rubric scores (0-2)"),
+    table(["Item", "Before", "After", "Evidence"], data.scores.map(s => [s.item, s.before, s.after, s.evidence]))));
+  root.append(el("section", {}, el("h2", {}, "Asks"),
+    el("ol", {}, ...data.asks.map(a => el("li", {}, a)))));
+</script>

@@ -1,0 +1,74 @@
+<Project>
+
+  <!-- Packs the game's sound effects and music into one file at build time (dotnet-game-audio.md,
+       rule 1). Import it from the game's DesktopGL csproj. Set these before the import when the
+       game's layout differs from the defaults:
+         GameAudioContentRoot   the content folder that holds sounds/, music/ and music-src/
+         GameAudioPackTool      the PackAudio tool's csproj
+         GameAudioOutputFolder  the folder in the output that receives the pack
+       The game's own Content glob must leave out sounds/, music/ and music-src/; the
+       PackagedContentTests fail when a WAV or OGG reaches the output. -->
+  <PropertyGroup>
+    <GameAudioContentRoot Condition="'$(GameAudioContentRoot)' == ''">$(MSBuildProjectDirectory)\..\..\content</GameAudioContentRoot>
+    <GameAudioPackTool Condition="'$(GameAudioPackTool)' == ''">$(MSBuildProjectDirectory)\..\..\tools\PackAudio\PackAudio.csproj</GameAudioPackTool>
+    <GameAudioOutputFolder Condition="'$(GameAudioOutputFolder)' == ''">content</GameAudioOutputFolder>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Built first, for the build machine rather than a target runtime, so the targets below
+         can run it; the game does not reference it. -->
+    <ProjectReference Include="$(GameAudioPackTool)" ReferenceOutputAssembly="false" Private="false" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained;TargetFramework" />
+    <GameAudioSource Include="$(GameAudioContentRoot)\sounds\**\*;$(GameAudioContentRoot)\music\**\*;$(GameAudioContentRoot)\music-src\**\*" />
+  </ItemGroup>
+
+  <!-- Runs before the content's target paths are assigned, so the pack is an ordinary Content
+       item from then on: copied to the output, to a referencing project and to a publish folder
+       like any loose content. -->
+  <!-- Skipped in an IDE's design-time build, which only needs the project's shape. -->
+  <Target Name="PackAudio" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveProjectReferences;_GameAudioEncode;_GameAudioPack" Condition="'$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <Content Include="$(GameAudioPackPath)" Link="$(GameAudioOutputFolder)\audio.gapk" CopyToOutputDirectory="PreserveNewest" />
+      <FileWrites Include="$(GameAudioPackPath)" />
+    </ItemGroup>
+  </Target>
+
+  <!-- IntermediateOutputPath is set only once the SDK's targets are imported, after this file,
+       so the paths are set here rather than in the property group above. -->
+  <Target Name="_GameAudioFindTool">
+    <PropertyGroup>
+      <GameAudioPackPath>$(IntermediateOutputPath)audio.gapk</GameAudioPackPath>
+      <_GameAudioEncodedMusic>$(IntermediateOutputPath)music</_GameAudioEncodedMusic>
+      <_GameAudioListPath>$(IntermediateOutputPath)audio.gapk.files</_GameAudioListPath>
+      <_GameAudioDotnet>$(DOTNET_HOST_PATH)</_GameAudioDotnet>
+      <_GameAudioDotnet Condition="'$(_GameAudioDotnet)' == ''">dotnet</_GameAudioDotnet>
+    </PropertyGroup>
+    <MSBuild Projects="$(GameAudioPackTool)" Targets="GetTargetPath" Properties="Configuration=$(Configuration)" RemoveProperties="RuntimeIdentifier;SelfContained;TargetFramework">
+      <Output TaskParameter="TargetOutputs" ItemName="_GameAudioTool" />
+    </MSBuild>
+  </Target>
+
+  <!-- Runs on every build: the encoder skips a track whose source hash is unchanged, and it
+       deletes a track whose source is gone, which an Inputs/Outputs check could not see. -->
+  <Target Name="_GameAudioEncode" DependsOnTargets="_GameAudioFindTool">
+    <Exec Command="&quot;$(_GameAudioDotnet)&quot; &quot;@(_GameAudioTool)&quot; encode --source &quot;$([System.IO.Path]::GetFullPath('$(GameAudioContentRoot)\music-src'))&quot; --output &quot;$([System.IO.Path]::GetFullPath('$(_GameAudioEncodedMusic)'))&quot;" />
+    <ItemGroup>
+      <_GameAudioEncodedTrack Include="$(_GameAudioEncodedMusic)\**\*.ogg" />
+    </ItemGroup>
+  </Target>
+
+  <!-- A timestamp check alone misses a removed file and a change to the pack format, which lives
+       in the tool's copy of Core. The list file changes only when the set of files does, and every
+       assembly beside the tool is an input. -->
+  <Target Name="_GameAudioList" DependsOnTargets="_GameAudioFindTool">
+    <WriteLinesToFile File="$(_GameAudioListPath)" Lines="@(GameAudioSource->'%(FullPath)')" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <FileWrites Include="$(_GameAudioListPath)" />
+      <_GameAudioToolFiles Include="%(_GameAudioTool.RootDir)%(_GameAudioTool.Directory)*.dll" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_GameAudioPack" DependsOnTargets="_GameAudioList" Inputs="@(GameAudioSource);@(_GameAudioEncodedTrack);@(_GameAudioToolFiles);$(_GameAudioListPath)" Outputs="$(GameAudioPackPath)">
+    <Exec Command="&quot;$(_GameAudioDotnet)&quot; &quot;@(_GameAudioTool)&quot; pack --content &quot;$([System.IO.Path]::GetFullPath('$(GameAudioContentRoot)'))&quot; --music &quot;$([System.IO.Path]::GetFullPath('$(_GameAudioEncodedMusic)'))&quot; --output &quot;$([System.IO.Path]::GetFullPath('$(GameAudioPackPath)'))&quot;" />
+  </Target>
+
+</Project>
