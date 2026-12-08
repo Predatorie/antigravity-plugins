@@ -69,9 +69,82 @@ Get-ChildItem "$env:USERPROFILE\.agents\skills\opengame-*" -ErrorAction Silently
 
 ## Machine-Local Plugins (Not Synced in Git)
 
-Install or configure these separately per machine because they use Marketplace accounts or OS-specific binary paths:
-* **Gemini API plugin:** Install from the Antigravity Marketplace (`antigravity-plugins-official/plugin/gemini-api`) for scripted Nano Banana batches.
-* **Godot MCP server:** Configure in `~/.gemini/config/plugins/<local-plugin>/mcp_config.json` with that machine's `node` and `Godot` binary paths.
+Install or configure these separately on each machine because they use Marketplace accounts or OS-specific binary paths:
+
+### 1. Gemini API plugin
+Install from the Antigravity Marketplace (`antigravity-plugins-official/plugin/gemini-api`) for scripted Nano Banana 3 batches.
+
+### 2. Redot Engine Native MCP Server (`redot-mcp`)
+Redot 26.3+ ships with a built-in native MCP server (`--mcp-server`). No third-party Node wrapper is needed. It exposes 5 tools over stdio: `scene_action`, `resource_action`, `code_intel`, `project_config`, and `game_control`.
+
+Create a machine-local plugin at `~/.gemini/config/plugins/redot-mcp/` (toggle it on or off in **Skills & Customizations** when switching between Redot and non-Redot projects).
+
+#### Linux / macOS
+Replace `REDOT_BIN` with the full path to your local Redot 26.3+ executable (for example `/Applications/Redot.app/Contents/MacOS/Redot` on macOS or `~/RedotProjects/engines/redot-26.3/redot.linuxbsd.editor.x86_64` on Linux):
+
+```bash
+REDOT_BIN="/Applications/Redot.app/Contents/MacOS/Redot"
+mkdir -p ~/.gemini/config/plugins/redot-mcp
+
+cat <<'EOF' > ~/.gemini/config/plugins/redot-mcp/plugin.json
+{
+  "name": "redot-mcp",
+  "displayName": "Redot Engine MCP (Local)",
+  "version": "1.0.0",
+  "description": "Connects Antigravity to the local Redot 26.3+ native MCP server (--mcp-server) for scene editing, GDScript inspection, and project operations.",
+  "suggestedPrompts": [
+    "Inspect the scene tree and nodes of my current Redot project",
+    "Add a node or wire a signal in a .tscn scene using the Redot MCP server",
+    "Run a headless check on my Redot project using Redot MCP tools"
+  ]
+}
+EOF
+
+cat <<EOF > ~/.gemini/config/plugins/redot-mcp/mcp_config.json
+{
+  "mcpServers": {
+    "redot-mcp": {
+      "command": "${REDOT_BIN}",
+      "args": ["--mcp-server"]
+    }
+  }
+}
+EOF
+```
+
+#### Windows (PowerShell)
+Replace `$RedotBin` with the full path to your local Redot 26.3+ `.exe` (use forward slashes or escaped backslashes in JSON):
+
+```powershell
+$RedotBin = "C:\Redot\Redot_v26.3-stable_win64.exe"
+$PluginDir = "$env:USERPROFILE\.gemini\config\plugins\redot-mcp"
+New-Item -ItemType Directory -Force -Path $PluginDir | Out-Null
+
+@'
+{
+  "name": "redot-mcp",
+  "displayName": "Redot Engine MCP (Local)",
+  "version": "1.0.0",
+  "description": "Connects Antigravity to the local Redot 26.3+ native MCP server (--mcp-server) for scene editing, GDScript inspection, and project operations.",
+  "suggestedPrompts": [
+    "Inspect the scene tree and nodes of my current Redot project",
+    "Add a node or wire a signal in a .tscn scene using the Redot MCP server",
+    "Run a headless check on my Redot project using Redot MCP tools"
+  ]
+}
+'@ | Set-Content -Encoding UTF8 "$PluginDir\plugin.json"
+
+@{
+  mcpServers = @{
+    "redot-mcp" = @{
+      command = $RedotBin
+      args = @("--mcp-server")
+    }
+  }
+} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 "$PluginDir\mcp_config.json"
+```
+
+Antigravity picks up `redot-mcp` automatically on the next turn. Remove any legacy third-party Godot MCP plugin if one is still present.
 
 ## Licenses & Attribution
 
