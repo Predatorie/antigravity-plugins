@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Harness only: stands in for a game's DesktopGL project. A real game keeps its own
+       csproj and adds the GameAudio.targets import, as here. -->
+  <PropertyGroup>
+    <RootNamespace>GameAudioTemplate</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" />
+    <PackageReference Include="NVorbis" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Tests" />
+  </ItemGroup>
+
+  <!-- Loose content ships as it is; the audio folders ship only inside the pack. -->
+  <ItemGroup>
+    <Content Include="..\..\content\**\*" Exclude="..\..\content\sounds\**;..\..\content\music\**;..\..\content\music-src\**" Link="content\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Import Project="..\..\build\GameAudio.targets" />
+
+</Project>

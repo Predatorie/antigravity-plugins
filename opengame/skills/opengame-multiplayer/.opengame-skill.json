@@ -1,0 +1,18 @@
+{
+  "name": "opengame-multiplayer",
+  "digest": "b31bb460da74c2c87a2188992ecd27b6148d529c8c91992db5bb438376001ce8",
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "1ec3d77ba1d1dcb076f208e0d49a7863aa99b093a0b73a75aceaf43ef28cdf82"
+    },
+    {
+      "path": "references/bot-lobbies.md",
+      "sha256": "dab22ed18a9a94c9e1a6cf82e7e93a3ba9c33982ae7fa30f3af6f3a254fe8673"
+    },
+    {
+      "path": "references/netcode.md",
+      "sha256": "369c5d3b3f71f431ef012614b8bce55ed5aefb5cc2c8c351d46dd9abf2b12a1a"
+    }
+  ]
+}

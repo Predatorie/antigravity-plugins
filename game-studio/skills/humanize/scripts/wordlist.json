@@ -1,0 +1,54 @@
+{
+  "version": "2026-07",
+  "note": "Lexical tells decay per model generation; refresh roughly quarterly. When the wordlist and structural signals disagree, trust structure. Sources: Kobak et al. (Science Advances), Reinhart et al. (PNAS), Mak & Walasek, Washington Post 328k-message analysis; snapshot July 2026.",
+  "excess_stems": [
+    "delv", "underscor", "showcas", "intric", "tapestr", "pivotal",
+    "meticulous", "boast", "leverag", "seamless", "foster", "testament",
+    "navigat", "crucial", "camaraderie", "amidst", "transformativ",
+    "groundbreaking", "paradigm", "holistic", "synerg", "elevat", "embark",
+    "vibrant", "bustling", "unwaver", "multifaceted", "unparalleled",
+    "ever-evolving", "fast-paced", "game-chang", "realm", "robust",
+    "harness", "beacon"
+  ],
+  "frequency_watch": ["core", "modern", "landscape", "journey"],
+  "stock_phrases": [
+    "it's important to note", "it is important to note",
+    "it's worth noting", "it is worth noting", "it's worth remembering",
+    "in today's fast-paced", "in the ever-evolving", "in the ever-changing",
+    "in the rapidly evolving", "let's dive in", "let's delve",
+    "dive deeper into", "deep dive", "no discussion would be complete",
+    "look no further", "when it comes to", "in the realm of",
+    "in the world of", "in an era of", "in an age of",
+    "plays a vital role", "plays a crucial role", "plays a pivotal role",
+    "serves as a testament", "a testament to", "stands as a",
+    "paving the way", "unlock the potential", "unlock the power",
+    "take it to the next level", "the possibilities are endless",
+    "revolutionize the way", "transform the way", "in the digital age",
+    "harness the power", "embark on a journey", "navigate the complexities",
+    "navigate the landscape", "whether you're a"
+  ],
+  "hedge_phrases": [
+    "it depends", "pros and cons", "it can be argued", "some might argue",
+    "it's important to consider", "it is important to consider",
+    "strike a balance", "on the other hand", "while it's true",
+    "while it is true", "the choice is yours", "both approaches have merit"
+  ],
+  "summary_openers": [
+    "in conclusion", "in summary", "to sum up", "in short", "in essence",
+    "all in all", "to wrap up", "overall", "ultimately"
+  ],
+  "participial_tails": [
+    "making", "marking", "reflecting", "underscoring", "highlighting",
+    "signaling", "signalling", "demonstrating", "showcasing", "cementing",
+    "positioning", "reinforcing", "ensuring", "enabling", "fostering",
+    "ushering", "solidifying", "emphasizing", "illustrating", "paving",
+    "setting the stage", "laying the groundwork"
+  ],
+  "contrast_regexes": [
+    "(?i)\\b(?:it|this|that|we|they)(?:'s| is|'re| are) not (?:just |only |merely |simply |about )?[^.;!?\\n]{2,80}[.;,!?]\\s+(?:it|this|that|we|they)(?:'s| is|'re| are)\\b",
+    "(?i)\\bnot (?:just|only|merely|simply) about\\b",
+    "(?i)\\b(?:isn't|aren't|wasn't|don't|doesn't|didn't) (?:just|only|merely|simply)\\b",
+    "(?i)\\bnot only\\b[^.!?\\n]{2,80}\\bbut (?:also )?",
+    "(?i)\\bless about\\b[^.!?\\n]{2,60}\\bmore about\\b"
+  ]
+}

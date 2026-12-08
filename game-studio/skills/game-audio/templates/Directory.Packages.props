@@ -1,0 +1,12 @@
+<Project>
+
+  <!-- Harness only. NVorbis stays on the version MonoGame itself depends on (rule 10). -->
+  <ItemGroup>
+    <PackageVersion Include="MonoGame.Framework.DesktopGL" Version="[3.8.5.1]" />
+    <PackageVersion Include="NVorbis" Version="[0.10.4]" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="[18.10.0]" />
+    <PackageVersion Include="xunit" Version="[2.9.3]" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="[3.1.5]" />
+  </ItemGroup>
+
+</Project>
