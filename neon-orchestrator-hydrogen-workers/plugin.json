@@ -1,0 +1,12 @@
+{
+  "name": "neon-orchestrator-hydrogen-workers",
+  "displayName": "Neon Orchestrator & Hydrogen Workers",
+  "description": "Enforces a planner-orchestrator workflow on Neon with parallel Hydrogen worker execution across /swarm and standard agent runs.",
+  "version": "1.0.0",
+  "repository": "https://github.com/Predatorie/antigravity-plugins",
+  "suggestedPrompts": [
+    "Plan this feature as the Neon orchestrator and execute it with parallel workers",
+    "Start a /swarm with Neon coordinating and Hydrogen workers handling each module",
+    "Audit this codebase in parallel and summarize the findings"
+  ]
+}

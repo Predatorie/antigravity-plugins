@@ -1,0 +1,20 @@
+# OS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.directory
+
+# Editor & IDE junk
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Runtime / temp artifacts
+*.log
+node_modules/
+.taste-skill/

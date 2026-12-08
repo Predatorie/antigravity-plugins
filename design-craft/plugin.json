@@ -1,0 +1,12 @@
+{
+  "name": "design-craft",
+  "displayName": "Design Craft",
+  "version": "1.0.0",
+  "repository": "https://github.com/Predatorie/antigravity-plugins",
+  "description": "Curated frontend art direction, anti-slop UI polish, design engineering, and motion choreography skills (taste-skill, unslop, Emil's Skills, and LottieFiles motion-design).",
+  "suggestedPrompts": [
+    "Run an unslop redline critique on this site and list the top visual fixes",
+    "Use design-taste-frontend to elevate the hero and visual hierarchy of this page",
+    "Review and polish the micro-interactions and motion choreography with emil-design-eng and motion-design"
+  ]
+}
