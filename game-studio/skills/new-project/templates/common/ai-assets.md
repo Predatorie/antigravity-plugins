@@ -10,8 +10,9 @@ reviews, so no AI asset ships with a visible AI tell. This doc sets the checks.
   research note (`copyright_ip.md`).
 - Every AI asset is edited by hand after generation. A raw generation never ships.
 - Every AI image matches the licensed art: the same finish, palette and treatment
-  (`theme.md`). Every image comes from the style anchor in
-  `{{DOCROOT}}/art/image-prompts.html` (`/image-prompts`), so all AI art shares one look.
+  (`theme.md`). Every image is anchored to `{{DOCROOT}}/art/style-anchor.png` using
+  Antigravity's built-in `image-generator` (Nano Banana 3) or scripted batches via
+  `gemini-nano-banana-3` (`{{DOCROOT}}/flow-brief.md`), so all AI art shares one look.
 - Every asset passes its checklist below before it is committed. Record the result in
   the asset log (`copyright_ip.md`) with "AI" in the Source column, and the tool, plan,
   date and prompt name.
@@ -52,5 +53,5 @@ Listen on headphones at full volume. Reject or fix when any item is true:
 
 ## Who checks
 
-Claude runs the checklists on each asset it makes and reports each item it fixed or
+The agent runs the checklists on each asset it makes and reports each item it fixed or
 kept. The user does the final look and listen before the asset is committed.
