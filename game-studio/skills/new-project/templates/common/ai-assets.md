@@ -55,3 +55,19 @@ Listen on headphones at full volume. Reject or fix when any item is true:
 
 The agent runs the checklists on each asset it makes and reports each item it fixed or
 kept. The user does the final look and listen before the asset is committed.
+
+## Pixel-Art Pipeline (2D Pixel-Art Projects)
+
+For 2D pixel-art games, install the studio tooling and deferred 2D lighting stack with
+`/pixel-art-pipeline new` (from the `game-studio` plugin):
+
+- **Arenas:** Export `1:1` LDtk layout plates (`tools/ldtk_surface_plan.py`), paint over them
+  anchored to `{{DOCROOT}}/art/style-anchor.png`, and snap to the logical pixel grid and shared
+  palette (`tools/snap_palette.py`, `<= 192` colors, `exactBlockRatio == 1.0`).
+- **Articulated characters:** Generate one Nano Banana master sprite -> animate on PixelLab
+  (`animate_image_pixminimax`) -> run Aseprite CLI 1-px exterior outline (`tools/aseprite_import_strip.lua`).
+- **Props, vehicles & VFX:** Tile one master sprite on `#FF00FF` (`tools/make_prop_strip_canvas.py`),
+  describe each frame in one edit call, and run `tools/process_prop_strip.py`.
+- **2D normal maps & lighting:** Generate pixel-aligned OpenGL tangent-space `*_n.png` maps
+  (`tools/generate_normals.py`), verify with `tools/validate_normals.py --all`, and render with
+  `shaders/world_lit2d.fx` + `WorldLightPool` + `WorldLightingRenderer`.

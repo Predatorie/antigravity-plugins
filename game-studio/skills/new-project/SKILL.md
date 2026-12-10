@@ -95,6 +95,7 @@ every rule of a stage is in that stage's own skill. Offer the stages in this ord
 | Combat balance | `/combat-balance` | `spec.md` exists and the game has combat (see below) | `<docroot>/design/combat-balance.md` and its sheet | *Balance the combat of <name>.* Add *The project has no code yet.* when the engine project does not exist. |
 | First screen | `/aaa-game-director` | `spec.md` exists | One file in `<docroot>/design/` | *design - Write a screen spec for the <screen> of <name>. The stack is <stack>.* |
 | Localization | `/localize` | `<docroot>/localization.md` exists | The Target languages section of `<docroot>/localization.md` | *plan - <name> is a <stack> game with no strings yet.* |
+| Pixel-art pipeline | `/pixel-art-pipeline new` | `<docroot>/art/style-anchor.png` exists and the game is 2D pixel art | `tools/*.py`, `tools/aseprite_import_strip.lua`, plus MonoGame `world_lit2d.fx` / `WorldLightPool` templates | None |
 | Engine stage | `/game-audio new` (MonoGame), `/redot-steam new` (Redot / Godot) | See below | Code in the engine project | None |
 
 For each stage:
