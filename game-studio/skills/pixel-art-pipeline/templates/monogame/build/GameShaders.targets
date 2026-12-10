@@ -1,0 +1,46 @@
+<Project>
+
+  <!-- Compiles HLSL .fx files under shaders/ into DesktopGL OpenGL .mgfx bytecode at build time
+       using the global dotnet-mgfxc tool (Linux uses ~/.winemonogame when present; macOS/Windows
+       invoke mgfxc directly). No .mgcb pipeline is required; runtime loads Content/shaders/*.mgfx. -->
+  <PropertyGroup>
+    <GameShaderSourceRoot Condition="'$(GameShaderSourceRoot)' == ''">$(MSBuildProjectDirectory)\..\..\shaders</GameShaderSourceRoot>
+    <GameShaderOutputFolder Condition="'$(GameShaderOutputFolder)' == ''">Content\shaders</GameShaderOutputFolder>
+    <GameShaderMgfxc Condition="'$(GameShaderMgfxc)' == '' and Exists('$(HOME)/.dotnet/tools/mgfxc')">$(HOME)/.dotnet/tools/mgfxc</GameShaderMgfxc>
+    <GameShaderMgfxc Condition="'$(GameShaderMgfxc)' == ''">mgfxc</GameShaderMgfxc>
+    <GameShaderWinePrefix Condition="'$(GameShaderWinePrefix)' == '' and '$(OS)' != 'Windows_NT' and Exists('$(HOME)/.winemonogame')">$(HOME)/.winemonogame</GameShaderWinePrefix>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <GameShaderSource Include="$(GameShaderSourceRoot)\**\*.fx" />
+  </ItemGroup>
+
+  <Target Name="CompileGameShaders"
+          BeforeTargets="AssignTargetPaths"
+          DependsOnTargets="_CompileGameShadersCore"
+          Condition="'$(DesignTimeBuild)' != 'true' and '@(GameShaderSource)' != ''">
+    <ItemGroup>
+      <Content Include="@(_CompiledGameShader)"
+               Link="$(GameShaderOutputFolder)\%(_CompiledGameShader.Filename).mgfx"
+               CopyToOutputDirectory="PreserveNewest" />
+      <FileWrites Include="@(_CompiledGameShader)" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_CompileGameShadersCore"
+          Inputs="@(GameShaderSource)"
+          Outputs="@(GameShaderSource->'$(IntermediateOutputPath)shaders/%(Filename).mgfx')">
+    <MakeDir Directories="$(IntermediateOutputPath)shaders" />
+    <PropertyGroup>
+      <_ShaderWineEnv Condition="'$(GameShaderWinePrefix)' != ''">MGFXC_WINE_PATH=&quot;$(GameShaderWinePrefix)&quot; WINEDEBUG=-all </_ShaderWineEnv>
+      <_ShaderWineEnv Condition="'$(GameShaderWinePrefix)' == ''"></_ShaderWineEnv>
+    </PropertyGroup>
+    <Exec Command="$(_ShaderWineEnv)&quot;$(GameShaderMgfxc)&quot; &quot;%(GameShaderSource.FullPath)&quot; &quot;$(IntermediateOutputPath)shaders/%(GameShaderSource.Filename).mgfx&quot; /Profile:OpenGL"
+          IgnoreStandardErrorWarningFormat="true"
+          StandardErrorImportance="low" />
+    <ItemGroup>
+      <_CompiledGameShader Include="$(IntermediateOutputPath)shaders/%(GameShaderSource.Filename).mgfx" />
+    </ItemGroup>
+  </Target>
+
+</Project>

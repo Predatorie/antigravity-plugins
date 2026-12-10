@@ -6,9 +6,10 @@ Cross-platform Antigravity plugin monorepo synced via GitHub across **Linux**, *
 
 ### 1. `game-studio` (Keep On)
 Core game development workflow with zero symlinks:
-* `/new-project` + all dependencies (`spec-interview`, `aaa-game-director`, `combat-balance`, `localize`, `game-audio`, `redot-steam`, `humanize`).
+* `/new-project` + all dependencies (`spec-interview`, `aaa-game-director`, `combat-balance`, `localize`, `game-audio`, `pixel-art-pipeline`, `redot-steam`, `humanize`).
+* `pixel-art-pipeline` bundles cross-platform Python/Aseprite tools (`snap_palette.py`, `ldtk_surface_plan.py`, `generate_normals.py`, `validate_normals.py`, `make_prop_strip_canvas.py`, `slice_sprites.py`, `process_prop_strip.py`, `aseprite_import_strip.lua`) plus MonoGame DesktopGL deferred 2D normal-map lighting templates (`world_lit2d.fx`, `GameShaders.targets`, `WorldLightPool.cs`, `WorldLightingRenderer.cs`).
 * Writes `AGENTS.md`, `doc/notebook-brief.md` (Gemini Notebook), `doc/flow-brief.md` (Google Flow), and offers a **Style Anchor** stage using Antigravity's built-in `image-generator` (Nano Banana).
-* Lean `always_on` rules (`global-directives`, `terse`, `writing`, `definition-of-done`), `model_decision` and `glob` rules for niche tasks, and the `scout` subagent.
+* Lean `always_on` rules (`global-directives`, `terse`, `writing`, `definition-of-done`), `model_decision` and `glob` rules (including `pixel-art-pipeline.md`), and the `scout` subagent.
 
 ### 2. `opengame` (Toggle On for Browser Games)
 36 OpenGame browser-game and game-jam skills (deploy, capture, audio, lighting, look, performance, verification, trailers, montages). Toggle off in **Skills & Customizations** when working on desktop games.
