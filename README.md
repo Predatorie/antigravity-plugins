@@ -45,7 +45,8 @@ git -C ~/.gemini/config/synced-plugins pull
 rm -rf ~/.gemini/config/plugins/claude-workflow \
        ~/.gemini/config/plugins/game-studio \
        ~/.gemini/config/plugins/opengame \
-       ~/.agents/skills/opengame-*
+       ~/.agents/skills/opengame-* \
+       ~/.gemini/config/rules/pixel-art-asset-workflow.md
 ```
 
 ### Windows (PowerShell) — Fresh Install
@@ -62,7 +63,8 @@ powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\synced
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
   "$env:USERPROFILE\.gemini\config\plugins\claude-workflow", `
   "$env:USERPROFILE\.gemini\config\plugins\game-studio", `
-  "$env:USERPROFILE\.gemini\config\plugins\opengame"
+  "$env:USERPROFILE\.gemini\config\plugins\opengame", `
+  "$env:USERPROFILE\.gemini\config\rules\pixel-art-asset-workflow.md"
 Get-ChildItem "$env:USERPROFILE\.agents\skills\opengame-*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 ```
 
