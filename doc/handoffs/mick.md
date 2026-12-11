@@ -1,128 +1,103 @@
 # Handoff - mick - 2026-12-10
-Sync the upgraded `pixel-art-pipeline` skill, rule, scripts, and MonoGame lighting templates (`#5`) plus Redot 26.3+ native MCP (`redot-mcp`) across macOS, Windows, and Linux.
+Sync the new `game-studio` engineering standards, AAA coach-mark rule, `/code-review`, `/security-review` (with every-10th-PR `security-cadence.sh`), `code-reviewer` subagent, and `pixel-art-pipeline` across macOS, Windows, and Linux.
 
 ## Resume here
 **Next step (AGENT ACTION ON MAC / WINDOWS FIRST):**
-1. Check `~/.gemini/config/synced-plugins` (macOS/Linux) or `%USERPROFILE%\.gemini\config\synced-plugins` (Windows). If missing, prompt Mick to clone and run `setup.sh` / `setup.ps1`; if present, pull `origin/main` so `game-studio` picks up `pixel-art-pipeline` (`SKILL.md`, `rules/pixel-art-pipeline.md`, 8 scripts, and 5 MonoGame lighting templates).
-2. Delete any legacy machine-local `~/.gemini/config/rules/pixel-art-asset-workflow.md` so the synced `game-studio/rules/pixel-art-pipeline.md` is the single owner.
-3. Verify Python `pillow` + `numpy` and `dotnet-mgfxc` (`mgfxc`) are installed for 2D pixel-art projects (`pixel-art-pipeline` scripts + MonoGame `GameShaders.targets`).
-4. Check whether `~/.gemini/config/plugins/redot-mcp/mcp_config.json` exists. If missing, locate Mick's local Redot 26.3+ binary (or ask him for its path) and wire up the machine-local `redot-mcp` plugin using `--mcp-server` (commands below). Remove any legacy third-party Godot MCP plugin if present.
-5. Confirm the **Gemini API** Marketplace plugin (`antigravity-plugins-official/plugin/gemini-api`) is installed on this machine.
+1. Check `~/.gemini/config/synced-plugins` (macOS/Linux) or `%USERPROFILE%\.gemini\config\synced-plugins` (Windows). If missing, clone and run `setup.sh` / `setup.ps1`; if present, run `git pull` + `setup.sh` / `setup.ps1`.
+2. Remove any legacy machine-local duplicates (`aaa-screen-quality-bar.md`, `no-secrets-in-git.md`, `engineering-standards.md`, `pixel-art-asset-workflow.md`, local `code-review`/`security-review`/`code-reviewer`) so `synced-plugins/game-studio/` is the single owner.
+3. Verify `security-cadence.sh` syntax and read-only `--check` on your platform (macOS stock `/bin/bash`, Windows Git Bash `C:\Program Files\Git\bin\bash.exe`).
+4. If not already done on this machine, verify `pixel-art-pipeline` prerequisites (`pillow`, `numpy`, `dotnet-mgfxc`) and wire local `redot-mcp` (see `README.md`).
 
-**Branch:** `main`
-**Upstream:** in sync with `origin/main` (`25a36b2`, PR `#5`)
-
-## Working state (to reproduce my machine)
-Working tree clean on Linux after shipping the 3-phase pixel-art asset and deferred 2D normal-map lighting pipeline in *Send In the Clowns* (`PR #23`), packaging it into `game-studio/skills/pixel-art-pipeline/` and `game-studio/rules/pixel-art-pipeline.md` (`PR #5`), and removing the legacy local `pixel-art-asset-workflow.md` rule.
-
-### Linux / macOS (Terminal)
+### macOS (Terminal, stock bash 3.2)
 ```bash
 # 1. Sync shared plugins (or git clone if fresh machine)
 git -C ~/.gemini/config/synced-plugins pull
 ~/.gemini/config/synced-plugins/setup.sh
 
-# 2. Remove stale local pixel-art rule so synced game-studio rule is the sole owner
-rm -f ~/.gemini/config/rules/pixel-art-asset-workflow.md
+# 2. Remove stale local duplicates so synced game-studio is the sole owner
+rm -rf ~/.gemini/config/rules/pixel-art-asset-workflow.md \
+       ~/.gemini/config/rules/engineering-standards.md \
+       ~/.gemini/config/rules/aaa-screen-quality-bar.md \
+       ~/.gemini/config/rules/no-secrets-in-git.md \
+       ~/.gemini/config/skills/code-review \
+       ~/.gemini/config/skills/security-review \
+       ~/.gemini/config/agents/code-reviewer \
+       ~/.gemini/config/agents/code-reviewer.md
 
-# 3. Verify pixel-art-pipeline prerequisites (Python + MonoGame shader compiler)
+# 3. Verify security-cadence.sh and its regression suite under stock macOS bash 3.2
+chmod +x ~/.gemini/config/synced-plugins/game-studio/skills/security-review/scripts/security-cadence.sh \
+         ~/.gemini/config/synced-plugins/game-studio/skills/security-review/scripts/test-security-cadence.sh
+/bin/bash ~/.gemini/config/synced-plugins/game-studio/skills/security-review/scripts/test-security-cadence.sh
+# Expect: ALL 14 SECURITY-CADENCE TESTS PASSED
+(cd ~/.gemini/config/synced-plugins && /bin/bash game-studio/skills/security-review/scripts/security-cadence.sh --check)
+# Expect: OK: ... or DUE: ... (exit 0)
+
+# 4. Optional if not yet done: pixel-art-pipeline prerequisites
 python3 -m pip install --upgrade pillow numpy
 dotnet tool install -g dotnet-mgfxc || dotnet tool update -g dotnet-mgfxc
-
-# 4. Optional: wire local Redot 26.3+ native MCP (adjust REDOT_BIN if installed elsewhere)
-REDOT_BIN="/Applications/Redot.app/Contents/MacOS/Redot"
-mkdir -p ~/.gemini/config/plugins/redot-mcp
-
-cat <<'EOF' > ~/.gemini/config/plugins/redot-mcp/plugin.json
-{
-  "name": "redot-mcp",
-  "displayName": "Redot Engine MCP (Local)",
-  "version": "1.0.0",
-  "description": "Connects Antigravity to the local Redot 26.3+ native MCP server (--mcp-server) for scene editing, GDScript inspection, and project operations.",
-  "suggestedPrompts": [
-    "Inspect the scene tree and nodes of my current Redot project",
-    "Add a node or wire a signal in a .tscn scene using the Redot MCP server",
-    "Run a headless check on my Redot project using Redot MCP tools"
-  ]
-}
-EOF
-
-cat <<EOF > ~/.gemini/config/plugins/redot-mcp/mcp_config.json
-{
-  "mcpServers": {
-    "redot-mcp": {
-      "command": "${REDOT_BIN}",
-      "args": ["--mcp-server"]
-    }
-  }
-}
-EOF
 ```
 
 ### Windows (PowerShell)
+`security-cadence.sh` requires Git Bash (`C:\Program Files\Git\bin\bash.exe`; do not invoke `Git\usr\bin\bash.exe` directly from Windows). PowerShell does not expand `~` for external executables, so pass `$env:USERPROFILE`.
+
 ```powershell
 # 1. Sync shared plugins (or git clone if fresh machine)
 git -C "$env:USERPROFILE\.gemini\config\synced-plugins" pull
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\synced-plugins\setup.ps1"
 
-# 2. Remove stale local pixel-art rule so synced game-studio rule is the sole owner
-Remove-Item -Force -ErrorAction SilentlyContinue "$env:USERPROFILE\.gemini\config\rules\pixel-art-asset-workflow.md"
+# 2. Remove stale local duplicates so synced game-studio is the sole owner
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
+  "$env:USERPROFILE\.gemini\config\rules\pixel-art-asset-workflow.md", `
+  "$env:USERPROFILE\.gemini\config\rules\engineering-standards.md", `
+  "$env:USERPROFILE\.gemini\config\rules\aaa-screen-quality-bar.md", `
+  "$env:USERPROFILE\.gemini\config\rules\no-secrets-in-git.md", `
+  "$env:USERPROFILE\.gemini\config\skills\code-review", `
+  "$env:USERPROFILE\.gemini\config\skills\security-review", `
+  "$env:USERPROFILE\.gemini\config\agents\code-reviewer", `
+  "$env:USERPROFILE\.gemini\config\agents\code-reviewer.md"
 
-# 3. Verify pixel-art-pipeline prerequisites (Python + MonoGame shader compiler)
+# 3. Verify security-cadence.sh and its regression suite via Git Bash (keep LF line endings via .gitattributes)
+$Cadence = "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\security-review\scripts\security-cadence.sh"
+$CadenceTest = "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\security-review\scripts\test-security-cadence.sh"
+& 'C:\Program Files\Git\bin\bash.exe' $CadenceTest
+# Expect: ALL 14 SECURITY-CADENCE TESTS PASSED
+Push-Location "$env:USERPROFILE\.gemini\config\synced-plugins"
+& 'C:\Program Files\Git\bin\bash.exe' $Cadence --check
+Pop-Location
+# Expect: OK: ... or DUE: ... (exit 0)
+
+# 4. Optional if not yet done: pixel-art-pipeline prerequisites
 python -m pip install --upgrade pillow numpy
-dotnet tool install -g dotnet-mgfxc
-
-# 4. Optional: wire local Redot 26.3+ native MCP (adjust $RedotBin to your Redot 26.3+ .exe path)
-$RedotBin = "C:\Redot\Redot_v26.3-stable_win64.exe"
-$PluginDir = "$env:USERPROFILE\.gemini\config\plugins\redot-mcp"
-New-Item -ItemType Directory -Force -Path $PluginDir | Out-Null
-
-@'
-{
-  "name": "redot-mcp",
-  "displayName": "Redot Engine MCP (Local)",
-  "version": "1.0.0",
-  "description": "Connects Antigravity to the local Redot 26.3+ native MCP server (--mcp-server) for scene editing, GDScript inspection, and project operations.",
-  "suggestedPrompts": [
-    "Inspect the scene tree and nodes of my current Redot project",
-    "Add a node or wire a signal in a .tscn scene using the Redot MCP server",
-    "Run a headless check on my Redot project using Redot MCP tools"
-  ]
-}
-'@ | Set-Content -Encoding UTF8 "$PluginDir\plugin.json"
-
-@{
-  mcpServers = @{
-    "redot-mcp" = @{
-      command = $RedotBin
-      args = @("--mcp-server")
-    }
-  }
-} | ConvertTo-Json -Depth 5 | Set-Content -Encoding UTF8 "$PluginDir\mcp_config.json"
+dotnet tool update -g dotnet-mgfxc
 ```
 
+### Verify in a Fresh Antigravity Session (All Platforms)
+Confirm:
+- `engineering-standards.md`, `aaa-screen-quality-bar.md` (with Rule 9 Coach Marks), and `no-secrets-in-git.md` load from `synced-plugins/game-studio/rules/` with no local duplicates.
+- `/code-review` and `/security-review` appear in the `/` skill menu.
+- `code-reviewer` appears in available subagents.
+
 ## What I did this session
-- Packaged the upgraded 2D pixel-art pipeline into `game-studio/skills/pixel-art-pipeline/` (`SKILL.md`, 8 portable Python/Lua scripts, and 5 MonoGame deferred 2D normal-map lighting templates) and merged via PR `#5` (`25a36b2`).
-- Added synced `model_decision` rule `game-studio/rules/pixel-art-pipeline.md` and removed the obsolete local `~/.gemini/config/rules/pixel-art-asset-workflow.md` on Linux.
-- Updated `game-studio/skills/new-project/SKILL.md`, `new-project/templates/common/ai-assets.md`, and `README.md` so new 2D pixel-art games scaffold the workflow and offer `/pixel-art-pipeline new`.
-- Verified all 6 Python script self-tests pass from `/tmp` with zero hardcoded machine paths.
+- Added pure-Antigravity synced rules to `game-studio/rules/`:
+  - `engineering-standards.md` (Architecture & Design, Unit & UI Test Coverage, Localization, Exception & Error Handling, No AI Tells in UI, Fresh-Agent Code Review gate, Security-by-Default & Every-10th-PR `/security-review`).
+  - `aaa-screen-quality-bar.md` (moved from local `~/.gemini/config/rules/` and added Rule 9: Contextual Coach Marks for First-Time Players, settings-toggleable and game-themed).
+  - `no-secrets-in-git.md` (moved from local `~/.gemini/config/rules/`).
+- Aligned `game-studio/rules/global-directives.md` and `game-studio/rules/writing.md` so `/humanize` applies strictly to in-game player-facing text in game projects (skipping PR descriptions/comments and non-in-game docs) and PR creation/updates require fresh-agent `/code-review`.
+- Added pure-Antigravity `game-studio/agents/code-reviewer.md`, `game-studio/skills/code-review/` (`SKILL.md` + `references/review-rules.md`), and `game-studio/skills/security-review/` (`SKILL.md` + `scripts/security-cadence.sh` storing markers strictly in `<git-common-dir>/agy-review/security/` with zero Claude/Codex coupling).
+- Added `__pycache__/` and `*.pyc` to `.gitignore`, removed legacy local duplicates on Linux, committed `test-security-cadence.sh`, and verified 14/14 regression tests plus fresh-agent `/code-review`.
 
 ## Open threads
-- **macOS & Windows:** Pull `synced-plugins`, remove any legacy `pixel-art-asset-workflow.md`, and verify `pillow`, `numpy`, and `dotnet-mgfxc` are installed.
-- **macOS & Windows:** Wire up the local `redot-mcp` plugin pointing at each machine's Redot 26.3+ binary and remove any legacy third-party Godot MCP wrapper.
-- **Windows:** Run initial `git clone` + `setup.ps1` if not yet bootstrapped, and install the Gemini API Marketplace plugin.
+- **macOS & Windows:** Pull `synced-plugins`, remove stale local duplicates (`engineering-standards.md`, `aaa-screen-quality-bar.md`, `no-secrets-in-git.md`, `pixel-art-asset-workflow.md`, and local `code-review` / `security-review` / `code-reviewer` / `code-reviewer.md`), and run the `test-security-cadence.sh` verification block above.
+- **macOS & Windows:** If not yet done, install `pillow`, `numpy`, and `dotnet-mgfxc`, and wire local `redot-mcp` (see `README.md`).
 
 ## Decisions & rationale
-- **One synced owner for pixel-art workflow (`game-studio`):** Moving the pipeline from machine-local rules into `game-studio/skills/pixel-art-pipeline/` + `game-studio/rules/pixel-art-pipeline.md` removes hardcoded Linux paths and keeps scripts, shader templates, and rules identical across Linux, macOS, and Windows.
-- **Portable tool discovery:** `process_prop_strip.py` resolves Aseprite via `ASEPRITE` env var, `PATH`, or standard OS install paths, and `GameShaders.targets` uses `~/.winemonogame` only on non-Windows hosts where it exists.
-- **Keep `redot-mcp` machine-local (not committed to Git):** Binary paths differ across Linux, macOS, and Windows, and keeping it in `~/.gemini/config/plugins/redot-mcp/` lets Mick toggle it on or off per workflow without touching `synced-plugins/`.
-
-## Memory additions this session
-None this session.
+- **Pure Antigravity, zero symlinks, zero Claude/Codex coupling:** All rules, skills, scripts, and subagents live directly in `synced-plugins/game-studio/` and store security cadence markers solely under `<git-common-dir>/agy-review/security/`.
+- **Single owner per rule:** `named-values.md` and `code-comments.md` already exist as glob rules in `game-studio/rules/`; `engineering-standards.md` cross-references them instead of duplicating them, and local copies of `aaa-screen-quality-bar.md` and `no-secrets-in-git.md` are retired in favor of the synced versions.
+- **PowerShell `~` safety:** Documented explicit `$env:USERPROFILE` invocation for `C:\Program Files\Git\bin\bash.exe` on Windows because PowerShell does not expand `~` for external executables.
 
 ## Files & pointers
-- Touched: `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/pixel-art-pipeline.md`, `game-studio/skills/pixel-art-pipeline/**`, `game-studio/skills/new-project/**`
-- Local Linux plugin (not tracked in Git): `~/.gemini/config/plugins/redot-mcp/{plugin.json,mcp_config.json}`
-- Start at: `doc/handoffs/mick.md` and `game-studio/skills/pixel-art-pipeline/SKILL.md`
+- Touched: `.gitignore`, `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/{global-directives.md,writing.md,engineering-standards.md,aaa-screen-quality-bar.md,no-secrets-in-git.md}`, `game-studio/agents/code-reviewer.md`, `game-studio/skills/code-review/**`, `game-studio/skills/security-review/**`
+- Start at: `doc/handoffs/mick.md` and `README.md`
 
 ---
 _Updated on 2026-12-10._

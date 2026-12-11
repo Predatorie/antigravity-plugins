@@ -5,11 +5,12 @@ Cross-platform Antigravity plugin monorepo synced via GitHub across **Linux**, *
 ## Included Plugins
 
 ### 1. `game-studio` (Keep On)
-Core game development workflow with zero symlinks:
+Core game and application development workflow with zero symlinks:
 * `/new-project` + all dependencies (`spec-interview`, `aaa-game-director`, `combat-balance`, `localize`, `game-audio`, `pixel-art-pipeline`, `redot-steam`, `humanize`).
+* `/code-review` and `/security-review` skills (with cross-platform `security-cadence.sh` for the every-10th-PR security audit cadence and game-repo `references/review-rules.md`).
 * `pixel-art-pipeline` bundles cross-platform Python/Aseprite tools (`snap_palette.py`, `ldtk_surface_plan.py`, `generate_normals.py`, `validate_normals.py`, `make_prop_strip_canvas.py`, `slice_sprites.py`, `process_prop_strip.py`, `aseprite_import_strip.lua`) plus MonoGame DesktopGL deferred 2D normal-map lighting templates (`world_lit2d.fx`, `GameShaders.targets`, `WorldLightPool.cs`, `WorldLightingRenderer.cs`).
 * Writes `AGENTS.md`, `doc/notebook-brief.md` (Gemini Notebook), `doc/flow-brief.md` (Google Flow), and offers a **Style Anchor** stage using Antigravity's built-in `image-generator` (Nano Banana).
-* Lean `always_on` rules (`global-directives`, `terse`, `writing`, `definition-of-done`), `model_decision` and `glob` rules (including `pixel-art-pipeline.md`), and the `scout` subagent.
+* Always-on rules (`global-directives`, `engineering-standards`, `aaa-screen-quality-bar`, `no-secrets-in-git`, `terse`, `writing`, `definition-of-done`), `model_decision` and `glob` rules (`named-values`, `code-comments`, `pixel-art-pipeline`, `game-build-isolation`, `visual-references`, `asset-sources`, `background-jobs`, `remote-data`, `redot-steam`, `redot-itch`, `store-pages`), and the `scout` and `code-reviewer` subagents.
 
 ### 2. `opengame` (Toggle On for Browser Games)
 36 OpenGame browser-game and game-jam skills (deploy, capture, audio, lighting, look, performance, verification, trailers, montages). Toggle off in **Skills & Customizations** when working on desktop games.
@@ -41,12 +42,19 @@ chmod +x ~/.gemini/config/synced-plugins/setup.sh
 ```bash
 git -C ~/.gemini/config/synced-plugins pull
 ~/.gemini/config/synced-plugins/setup.sh
-# Remove legacy local copies if present so each plugin has one owner:
+# Remove legacy local copies if present so each rule, skill, and agent has one owner:
 rm -rf ~/.gemini/config/plugins/claude-workflow \
        ~/.gemini/config/plugins/game-studio \
        ~/.gemini/config/plugins/opengame \
        ~/.agents/skills/opengame-* \
-       ~/.gemini/config/rules/pixel-art-asset-workflow.md
+       ~/.gemini/config/rules/pixel-art-asset-workflow.md \
+       ~/.gemini/config/rules/engineering-standards.md \
+       ~/.gemini/config/rules/aaa-screen-quality-bar.md \
+       ~/.gemini/config/rules/no-secrets-in-git.md \
+       ~/.gemini/config/skills/code-review \
+       ~/.gemini/config/skills/security-review \
+       ~/.gemini/config/agents/code-reviewer \
+       ~/.gemini/config/agents/code-reviewer.md
 ```
 
 ### Windows (PowerShell) — Fresh Install
@@ -59,12 +67,19 @@ powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\synced
 ```powershell
 git -C "$env:USERPROFILE\.gemini\config\synced-plugins" pull
 powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\synced-plugins\setup.ps1"
-# Remove legacy local copies if present:
+# Remove legacy local copies if present so each rule, skill, and agent has one owner:
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
   "$env:USERPROFILE\.gemini\config\plugins\claude-workflow", `
   "$env:USERPROFILE\.gemini\config\plugins\game-studio", `
   "$env:USERPROFILE\.gemini\config\plugins\opengame", `
-  "$env:USERPROFILE\.gemini\config\rules\pixel-art-asset-workflow.md"
+  "$env:USERPROFILE\.gemini\config\rules\pixel-art-asset-workflow.md", `
+  "$env:USERPROFILE\.gemini\config\rules\engineering-standards.md", `
+  "$env:USERPROFILE\.gemini\config\rules\aaa-screen-quality-bar.md", `
+  "$env:USERPROFILE\.gemini\config\rules\no-secrets-in-git.md", `
+  "$env:USERPROFILE\.gemini\config\skills\code-review", `
+  "$env:USERPROFILE\.gemini\config\skills\security-review", `
+  "$env:USERPROFILE\.gemini\config\agents\code-reviewer", `
+  "$env:USERPROFILE\.gemini\config\agents\code-reviewer.md"
 Get-ChildItem "$env:USERPROFILE\.agents\skills\opengame-*" -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 ```
 

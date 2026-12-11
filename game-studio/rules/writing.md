@@ -16,22 +16,26 @@ letter.
   make it shorter.
 
 Keep code, identifiers, paths, commands, error text, quotes, and citations
-exactly as they are. Code comments follow the Write Human Code rule instead.
-User-facing or in-game text, and prose a human is meant to have written, are
-out of scope. A different style asked for by the user or a project rule file
-wins.
+exactly as they are. Code comments follow the Write Human Code rule
+(`code-comments.md`) instead. In-game text, and prose a human is meant to have
+written, are out of scope. A different style asked for by the user or a project
+rule file wins.
 
-## Humanize User-Facing Text
-Run the `humanize` skill on each user-facing text you add or change, before you
-commit it. This applies to every project, of every type:
-- in-game and UI text: strings files, dialogue, tutorials, tooltips, error
-  messages the player or user sees;
-- player-facing docs: README, manual, help pages, FAQ, wiki, patch notes,
-  release notes and store copy.
+## Humanize In-Game Text
+Run the `/humanize` skill on all new or changed player-facing text used inside a
+game before you commit it. This applies to every game project:
+- strings tables, UI labels, dialogue, tutorials, coach marks, tooltips,
+  notifications, item/lore text, and in-game error messages.
 
-When you scan:
-- Scan the text itself. For a strings file, extract the changed values and
-  scan those; a scan of the files around them leaves the strings unread.
+Do not run `/humanize` on PR descriptions, PR comments, or docs not used inside
+the game (such as technical docs, READMEs, changelogs, or internal notes) unless
+explicitly asked. For non-game app UI text or store/patch copy, run `/humanize`
+only when requested or required by a project rule.
+
+When you scan a strings file (JSON, CSV, RESX, PO, or YAML):
+- Extract only the changed prose values and scan those so keys,
+  `{placeholders}`, `%s`/`{0}` tokens, escape sequences, and markup stay
+  untouched.
 - Fix each tell. Report the scan result, and each flagged item you kept on
   purpose.
 
