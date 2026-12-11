@@ -4,7 +4,7 @@ trigger: always_on
 
 # Global Agent Directives
 
-These directives apply to every project on this machine. Project-level rule files (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`) add project-specific rules (mandatory reads, git workflow, build/test commands). When a project file sets a different rule for the same thing, follow the project file.
+These directives apply to every project on this machine. Project-level rule files (`AGENTS.md`, `GEMINI.md`, `.agents/rules/*.md`) add project-specific rules (required reads, git workflow, build/test commands). When a project file sets a different rule for the same thing, follow the project file.
 
 ## Workflow
 
@@ -17,7 +17,7 @@ Break a multi-file refactor into phases, each small enough to review as one comm
 Before a structural refactor of a file over 300 LOC, list its dead props, unused exports, unused imports and debug logs, and offer to remove them in a separate commit first. After any restructuring, delete what your change made unused.
 
 ### Branch & Commit Discipline
-Treat `master`/`main` as protected in every repo. When you start to implement on the default branch, create and switch to `feature/mg/<topic>` (kebab summary of the task) at once, without asking. Commit only green work (Forced Verification). When the work is complete and all checks are green, run a final diff review, humanize the PR description, push the feature branch, open a PR, squash-merge into `main`, delete the branch, and pull `main` automatically without asking. Hold and ask only when a check fails, work is blocked, or the user explicitly asks to hold.
+Treat `master`/`main` as protected in every repo. When you start to implement on the default branch, create and switch to `feature/mg/<topic>` (kebab summary of the task) at once, without asking. Commit only green work (Forced Verification). When the work is complete and all checks are green, run a fresh-agent `/code-review` (and `/security-review` when triggered by `engineering-standards.md`), push the feature branch, open a PR, squash-merge into `main`, delete the branch, and pull `main` automatically without asking. Any subsequent push that updates an open PR with code changes also requires a fresh-agent `/code-review` first. Hold and ask only when a check fails, work is blocked, or the user explicitly asks to hold.
 
 ### No CI, Source Control Only
 GitHub is source control only: the user's subscription does not cover GitHub Actions, so no repo uses CI now or later. The local build and tests are the only verification. A PR with "No checks reported" is the expected state; do not mention it in reports. Keep repos free of CI workflows, status checks, branch protection, PR monitors and auto-merge.
@@ -52,7 +52,7 @@ If the user says "step back" or "we're going in circles," drop everything. Rethi
 Deliver what was asked, at the scope intended. Within that scope, fix the structural problem rather than patching the symptom: flawed architecture, duplicated state, inconsistent patterns. Keep each piece of data or state in one owner that every reader reads, and fix a display problem in the reader. When the real fix is bigger than the request, say so in a sentence, do the asked-for scope well, and let the user decide on the rest. When a file grows unwieldy, say so and offer to split it.
 
 ### Modern Patterns With Real Value
-Use the current idioms and practices of the language and framework version the project targets, also in older code you touch. Hold that code to SOLID, DRY and Name Every Value (no magic numbers or strings), with an established pattern (Strategy, Command, State...) where it removes real complexity. Each abstraction, pattern, file or option earns its place by solving a problem the code has today. When a change gives a class a second job, split it in the same task.
+Use the current idioms and practices of the language and framework version the project targets, also in older code you touch. Hold that code to SOLID, DRY and Name Every Value (no magic numbers or strings; see `named-values.md`), with an established pattern (Strategy, Command, State...) where it removes real complexity. Each abstraction, pattern, file or option earns its place by solving a problem the code has today. When a change gives a class a second job, split it in the same task.
 
 ### Tests With Real Value
 Cover new and changed behavior with tests that would catch a plausible regression. When you fix a bug, add the test that would have caught it. Leave out tests that restate the code, test the framework, or pin trivial accessors.
@@ -62,6 +62,6 @@ Before you commit or report a task as complete:
 - Run the project's build or type-check, and its formatter check when one is configured.
 - Run the full test suite and confirm every test passes. Run focused tests while you iterate.
 - Fix every compilation error and warning.
-- Run the `humanize` skill on new or changed user-facing text.
+- In game projects, run the `/humanize` skill on new or changed in-game player-facing text (skip PR descriptions, PR comments, and non-in-game docs unless explicitly requested).
 
 If a test fails, stop and report the test name, the assertion message, and whether it is a regression or pre-existing. Fix the production code or report the failure; keep each assertion at its original strength. When the project has no type-checker or test suite, say so instead of claiming success. Report what you ran and its result.
