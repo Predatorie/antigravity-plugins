@@ -151,8 +151,10 @@ scope is every table, or the one table or the list of keys that the args or the 
      batches that already have a valid `*.draft.json` / `*.final.json`).
    - **Two-stage consistency:** pass tables that reference other tables' names (for example
      `quests`, `recipes`, or `dialogue` referencing `enemies`, `items`, or `spells`) in
-     `dependent_tables`. The workflow drafts core tables in Stage 1A, extracts the
-     translated entity/item names, and injects matching names into Stage 1B prompts.
+     `dependent_tables` (and optionally `name_tables` / `name_field_suffix`; when
+     `name_tables` is omitted, all non-dependent tables are mined by default). The workflow
+     drafts core tables in Stage 1A, extracts the translated entity/item names, and injects
+     matching names into Stage 1B prompts.
    - **Deterministic check + auto-repair:** immediately after each batch draft returns via
      `finish`, validate ID coverage, `check_strings.py`, project font/charset rules,
      inline-token parity, glossary `KEEP` terms, and `max` caps. Send only failing entries

@@ -44,8 +44,16 @@ ASCII_PRINTABLE_MAX = 0x7E
 MAX_EXTRA_GLOSSARY_ENTRIES = 150
 MAX_REPAIR_TURNS = 2
 MAX_REPAIR_ERRORS_SHOWN = 40
+MAX_STDERR_CHARS = 400
+JSON_INDENT = 2
 MODEL_TIER = "inherit"
 KEEP_SENTINEL = "KEEP"
+DEFAULT_NAME_FIELD_SUFFIX = ".Name"
+CHECK_FAIL_PREFIX = "FAIL"
+CHECK_ERROR_PREFIX = "ERROR"
+PLURAL_CATEGORIES = ("zero", "one", "two", "few", "many", "other")
+PLURAL_KEY_SEPARATORS = (".", "_")
+REQUIRED_GAME_CONTEXT_KEYS = ("title", "genre_setting", "tone", "audience", "placeholders")
 
 REVIEW_MODE_AGENT = "agent"
 REVIEW_MODE_PROMPT_FILE = "prompt-file"
@@ -58,8 +66,9 @@ SUFFIX_FINAL = ".final.json"
 SUFFIX_REPORT = ".review-report.json"
 SUFFIX_REVIEW_PROMPT = ".review-prompt.md"
 
-PLURAL_CAT_SUFFIX_RE = re.compile(r"\[[a-z]+\]$")
+PLURAL_CAT_SUFFIX_RE = re.compile(r"\[([a-z]+)\]$")
 FAIL_LINE_RE = re.compile(r"^FAIL\s+(.+?):\s+")
+SLOT_RE = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 
 WORK_DIR = Path(args["work_dir"])
 LOCALE = args["locale"]
@@ -67,12 +76,18 @@ REGISTER = args["register"]
 GLOSSARY_PATH = Path(args["glossary_path"]) if args.get("glossary_path") else None
 META_PATH = Path(args["meta_path"]) if args.get("meta_path") else None
 CHECK_SCRIPT = str(args["check_script"])
+if not Path(CHECK_SCRIPT).is_file():
+    raise FileNotFoundError(f"check_script not found: {CHECK_SCRIPT}")
+
 PROMPT_PATH = (
     Path(args["prompt_path"])
     if args.get("prompt_path")
     else Path(CHECK_SCRIPT).resolve().parent.parent / "references" / "prompt.md"
 )
 GAME_CONTEXT = args["game_context"]
+missing_ctx = [k for k in REQUIRED_GAME_CONTEXT_KEYS if not GAME_CONTEXT.get(k)]
+if missing_ctx:
+    raise ValueError(f"game_context missing required key(s): {', '.join(missing_ctx)}")
 
 WAVE_SIZE = int(args.get("wave_size", DEFAULT_WAVE_SIZE))
 if WAVE_SIZE < 1:
@@ -83,8 +98,9 @@ if REVIEW_MODE not in VALID_REVIEW_MODES:
     raise ValueError(f"review_mode must be one of {sorted(VALID_REVIEW_MODES)}, got {REVIEW_MODE!r}")
 
 DEPENDENT_TABLES = set(args.get("dependent_tables") or [])
-NAME_TABLES = set(args.get("name_tables") or [])
-NAME_FIELD_SUFFIX = args.get("name_field_suffix", ".Name")
+RAW_NAME_TABLES = args.get("name_tables")
+NAME_TABLES = set(RAW_NAME_TABLES) if RAW_NAME_TABLES is not None else None
+NAME_FIELD_SUFFIX = args.get("name_field_suffix", DEFAULT_NAME_FIELD_SUFFIX)
 ALLOWED_NON_ASCII = (
     set(args["allowed_non_ascii"])
     if args.get("allowed_non_ascii") is not None
@@ -167,22 +183,21 @@ def load_prompt_templates() -> tuple[str, str]:
 
 
 def fill_template(template: str, slots: dict[str, str]) -> str:
-    out = template
-    for key, value in slots.items():
-        out = out.replace(f"{{{{{key}}}}}", value)
-    return out
+    return SLOT_RE.sub(lambda m: slots[m.group(1)] if m.group(1) in slots else m.group(0), template)
 
 
 def load_glossary():
     rows = []
     keep_exact = set()
+    locale_key = LOCALE.strip().lower()
     if GLOSSARY_PATH is not None and GLOSSARY_PATH.exists():
         with open(GLOSSARY_PATH, newline="", encoding="utf-8-sig") as f:
-            for row in csv.DictReader(f):
-                en = (row.get("en") or "").strip()
-                tr = (row.get(LOCALE) or "").strip()
-                note = (row.get("note") or "").strip()
-                if not en:
+            for raw_row in csv.DictReader(f):
+                row = {(k or "").strip().lower(): (v or "").strip() for k, v in raw_row.items()}
+                en = row.get("en", "")
+                tr = row.get(locale_key, "")
+                note = row.get("note", "")
+                if not en or not tr:
                     continue
                 rows.append((en, tr, note))
                 if tr == KEEP_SENTINEL:
@@ -247,7 +262,8 @@ def validate_entry(src_item, translation, keep_exact):
     elif isinstance(src, dict):
         if not isinstance(translation, dict) or not translation:
             return [f"{eid}: expected non-empty plural object"]
-        src_toks = sorted(t for s in iter_strings(src) for t in (TOKEN_RE.findall(s) if TOKEN_RE else []))
+        ref_other = src.get("other") if isinstance(src.get("other"), str) else next(iter(src.values()), "")
+        other_toks = tuple(sorted(TOKEN_RE.findall(ref_other))) if TOKEN_RE else ()
         for cat, txt in translation.items():
             if not isinstance(txt, str) or not txt.strip():
                 errs.append(f"{eid}[{cat}]: plural form must be a non-empty string")
@@ -255,10 +271,12 @@ def validate_entry(src_item, translation, keep_exact):
             if max_len is not None and len(txt) > max_len:
                 errs.append(f"{eid}[{cat}]: length {len(txt)} exceeds max {max_len}")
             if TOKEN_RE:
-                per_src_toks = sorted(TOKEN_RE.findall(src.get(cat, next(iter(src.values()), ""))))
-                tr_toks = sorted(TOKEN_RE.findall(txt))
-                if tr_toks != per_src_toks and (not src_toks and tr_toks):
-                    errs.append(f"{eid}[{cat}]: unexpected inline tokens {tr_toks}")
+                tr_toks = tuple(sorted(TOKEN_RE.findall(txt)))
+                allowed_toks = {other_toks}
+                if isinstance(src.get(cat), str):
+                    allowed_toks.add(tuple(sorted(TOKEN_RE.findall(src[cat]))))
+                if tr_toks not in allowed_toks:
+                    errs.append(f"{eid}[{cat}]: inline tokens mismatch (expected one of {sorted(allowed_toks)}, got {tr_toks})")
 
     if ALLOWED_NON_ASCII is not None:
         for txt in iter_strings(translation):
@@ -289,13 +307,13 @@ def run_check_strings(source_path: Path, target_path: Path):
     if META_PATH is not None and META_PATH.exists():
         cmd.extend(["--meta", str(META_PATH)])
     proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    fails = [ln for ln in proc.stdout.splitlines() if ln.startswith("FAIL")]
+    fails = [ln for ln in proc.stdout.splitlines() if ln.startswith(CHECK_FAIL_PREFIX)]
     if proc.returncode != 0 and not fails:
-        err_lines = [ln for ln in proc.stdout.splitlines() if ln.startswith("ERROR")]
+        err_lines = [ln for ln in proc.stdout.splitlines() if ln.startswith(CHECK_ERROR_PREFIX)]
         if err_lines:
             fails.extend(err_lines)
         elif proc.stderr.strip():
-            fails.append(f"check_strings.py exited {proc.returncode}: {proc.stderr.strip()[:400]}")
+            fails.append(f"check_strings.py exited {proc.returncode}: {proc.stderr.strip()[:MAX_STDERR_CHARS]}")
         else:
             fails.append(f"check_strings.py exited with non-zero code {proc.returncode}")
     return proc.returncode, fails, proc.stdout
@@ -309,11 +327,16 @@ def extract_failing_ids(fail_lines, src_by_id):
         if not m:
             continue
         raw_key = m.group(1).strip()
+        cat_match = PLURAL_CAT_SUFFIX_RE.search(raw_key)
         base_key = PLURAL_CAT_SUFFIX_RE.sub("", raw_key)
         candidates = [raw_key, base_key]
-        for sep in (".", "_"):
-            candidates.append(f"{base_key}{sep}other")
-            candidates.append(f"{base_key}{sep}one")
+        if cat_match:
+            cat = cat_match.group(1)
+            for sep in PLURAL_KEY_SEPARATORS:
+                candidates.append(f"{base_key}{sep}{cat}")
+        for sep in PLURAL_KEY_SEPARATORS:
+            for cat in PLURAL_CATEGORIES:
+                candidates.append(f"{base_key}{sep}{cat}")
         for cand in candidates:
             if cand in src_by_id and cand not in seen:
                 seen.add(cand)
@@ -337,7 +360,7 @@ def build_translation_prompt(trans_template, batch_items, glossary_text, extra_g
             "ADDRESS": REGISTER,
             "GLOSSARY": glossary_block,
             "PLACEHOLDERS": GAME_CONTEXT["placeholders"],
-            "BATCH": json.dumps(batch_items, indent=2, ensure_ascii=False),
+            "BATCH": json.dumps(batch_items, indent=JSON_INDENT, ensure_ascii=False),
         },
     )
     extra_block = f"\n\n**Project-specific constraints**\n{extra_rules}" if extra_rules else ""
@@ -362,7 +385,7 @@ def build_review_prompt(review_template, joined_items, glossary_text, extra_glos
             "TONE": GAME_CONTEXT["tone"],
             "ADDRESS": REGISTER,
             "GLOSSARY": glossary_block,
-            "BATCH": json.dumps(joined_items, indent=2, ensure_ascii=False),
+            "BATCH": json.dumps(joined_items, indent=JSON_INDENT, ensure_ascii=False),
         },
     )
     extra_block = f"\n\nProject-specific constraints:\n{extra_rules}" if extra_rules else ""
@@ -377,11 +400,17 @@ def build_review_prompt(review_template, joined_items, glossary_text, extra_glos
 
 
 def collect_canonical_names(manifest):
-    if not NAME_TABLES:
+    if NAME_TABLES is not None:
+        selected_tables = NAME_TABLES
+    elif DEPENDENT_TABLES:
+        selected_tables = {t["table"] for t in manifest["tables"] if t["table"] not in DEPENDENT_TABLES}
+    else:
+        return {}
+    if not selected_tables:
         return {}
     pairs = {}
     for tbl in manifest["tables"]:
-        if tbl["table"] not in NAME_TABLES:
+        if tbl["table"] not in selected_tables:
             continue
         for bp in tbl["batches"]:
             src_path = resolve_batch_path(bp)
@@ -392,7 +421,13 @@ def collect_canonical_names(manifest):
             for entry in json.loads(draft_path.read_text(encoding="utf-8")):
                 if entry["id"].endswith(NAME_FIELD_SUFFIX):
                     en_name = src_map.get(entry["id"])
-                    if isinstance(en_name, str) and isinstance(entry["translation"], str) and en_name not in pairs:
+                    if (
+                        isinstance(en_name, str)
+                        and en_name.strip()
+                        and isinstance(entry["translation"], str)
+                        and entry["translation"].strip()
+                        and en_name not in pairs
+                    ):
                         pairs[en_name] = entry["translation"]
     return pairs
 
@@ -477,7 +512,7 @@ async def draft_batch(batch_path_str, trans_template, glossary_text, keep_exact,
                         errors_list.extend(errs)
 
             ordered = [by_id[x["id"]] for x in batch_items if x["id"] in by_id]
-            atomic_write_text(draft_path, json.dumps(ordered, indent=2, ensure_ascii=False) + "\n")
+            atomic_write_text(draft_path, json.dumps(ordered, indent=JSON_INDENT, ensure_ascii=False) + "\n")
             if not missing_ids:
                 rc, fails, _ = run_check_strings(src_path, draft_path)
                 if rc != 0:
@@ -497,7 +532,7 @@ async def draft_batch(batch_path_str, trans_template, glossary_text, keep_exact,
                 f"Fix ONLY these {len(bad_items)} entries that failed validation. "
                 f"Return corrected entries in the same schema via `finish`.\n\n"
                 f"Errors:\n" + "\n".join(errors_list[:MAX_REPAIR_ERRORS_SHOWN]) + "\n\n"
-                f"Entries to fix:\n{json.dumps(bad_items, indent=2, ensure_ascii=False)}"
+                f"Entries to fix:\n{json.dumps(bad_items, indent=JSON_INDENT, ensure_ascii=False)}"
             )
             rep = await translator(repair_prompt, DRAFT_SCHEMA)
             for e in rep.get("entries", []):
@@ -511,7 +546,7 @@ async def draft_batch(batch_path_str, trans_template, glossary_text, keep_exact,
                     }
 
         ordered = [by_id[x["id"]] for x in batch_items if x["id"] in by_id]
-        atomic_write_text(draft_path, json.dumps(ordered, indent=2, ensure_ascii=False) + "\n")
+        atomic_write_text(draft_path, json.dumps(ordered, indent=JSON_INDENT, ensure_ascii=False) + "\n")
         rc, fails, _ = run_check_strings(src_path, draft_path)
         custom_errs = [
             err for item in ordered for err in validate_entry(src_by_id[item["id"]], item["translation"], keep_exact)
@@ -539,49 +574,60 @@ async def review_batch(batch_path_str, review_template, glossary_text, keep_exac
         draft_items = json.loads(draft_path.read_text(encoding="utf-8"))
         src_by_id = {x["id"]: x for x in batch_items}
         draft_by_id = {x["id"]: x for x in draft_items}
+        draft_mtime = draft_path.stat().st_mtime
+
+        if REVIEW_MODE == REVIEW_MODE_SKIP:
+            if (
+                final_path.exists()
+                and final_path.stat().st_mtime >= draft_mtime
+                and is_valid_completed_batch(src_path, final_path, batch_items, src_by_id, keep_exact)
+            ):
+                return {"batch": batch_name, "ok": True, "skipped": True, "taken": 0, "rejected": 0}
+            atomic_write_text(final_path, draft_path.read_text(encoding="utf-8"))
+            return {"batch": batch_name, "ok": True, "skipped": True, "taken": 0, "rejected": 0}
+
+        if REVIEW_MODE == REVIEW_MODE_AGENT:
+            if (
+                final_path.exists()
+                and report_path.exists()
+                and final_path.stat().st_mtime >= draft_mtime
+                and report_path.stat().st_mtime >= draft_mtime
+                and is_valid_completed_batch(src_path, final_path, batch_items, src_by_id, keep_exact)
+            ):
+                return {"batch": batch_name, "ok": True, "skipped": True, "taken": 0, "rejected": 0}
+
+        joined = []
+        for x in batch_items:
+            d = draft_by_id[x["id"]]
+            row = {
+                "id": x["id"],
+                "source": x["source"],
+                "context": x.get("context", ""),
+                "translation": d["translation"],
+                "note": d.get("note"),
+            }
+            if "max" in x:
+                row["max"] = x["max"]
+            joined.append(row)
+
+        extra = relevant_extra_glossary(batch_items, canonical_names)
+
+        if REVIEW_MODE == REVIEW_MODE_PROMPT_FILE:
+            prompt_path = src_path.with_suffix(SUFFIX_REVIEW_PROMPT)
+            if not (prompt_path.exists() and prompt_path.stat().st_mtime >= draft_mtime):
+                prompt = build_review_prompt(review_template, joined, glossary_text, extra, for_agent=False)
+                atomic_write_text(prompt_path, prompt + "\n")
+            return {"batch": batch_name, "ok": True, "prompt_file": str(prompt_path), "taken": 0, "rejected": 0}
     except (OSError, ValueError, KeyError, TypeError) as exc:
-        log(f"ERROR reading draft for review {batch_name}: {exc}")
+        log(f"ERROR preparing review for {batch_name}: {exc}")
         return {"batch": batch_name, "ok": False, "error": str(exc)}
-
-    if (
-        final_path.exists()
-        and final_path.stat().st_mtime >= draft_path.stat().st_mtime
-        and is_valid_completed_batch(src_path, final_path, batch_items, src_by_id, keep_exact)
-    ):
-        return {"batch": batch_name, "ok": True, "skipped": True, "taken": 0, "rejected": 0}
-
-    if REVIEW_MODE == REVIEW_MODE_SKIP:
-        atomic_write_text(final_path, draft_path.read_text(encoding="utf-8"))
-        return {"batch": batch_name, "ok": True, "skipped": True, "taken": 0, "rejected": 0}
-
-    joined = []
-    for x in batch_items:
-        d = draft_by_id[x["id"]]
-        row = {
-            "id": x["id"],
-            "source": x["source"],
-            "context": x.get("context", ""),
-            "translation": d["translation"],
-            "note": d.get("note"),
-        }
-        if "max" in x:
-            row["max"] = x["max"]
-        joined.append(row)
-
-    extra = relevant_extra_glossary(batch_items, canonical_names)
-
-    if REVIEW_MODE == REVIEW_MODE_PROMPT_FILE:
-        prompt_path = src_path.with_suffix(SUFFIX_REVIEW_PROMPT)
-        prompt = build_review_prompt(review_template, joined, glossary_text, extra, for_agent=False)
-        atomic_write_text(prompt_path, prompt + "\n")
-        return {"batch": batch_name, "ok": True, "prompt_file": str(prompt_path), "taken": 0, "rejected": 0}
 
     prompt = build_review_prompt(review_template, joined, glossary_text, extra, for_agent=True)
 
     try:
         res = await agent(prompt, schema=REVIEW_SCHEMA, role=f"Review {LOCALE} {batch_name}", model=MODEL_TIER)
         fixes = res.get("fixes", [])
-        atomic_write_text(reply_path, json.dumps(fixes, indent=2, ensure_ascii=False) + "\n")
+        atomic_write_text(reply_path, json.dumps(fixes, indent=JSON_INDENT, ensure_ascii=False) + "\n")
 
         taken = []
         rejected = []
@@ -620,10 +666,10 @@ async def review_batch(batch_path_str, review_template, glossary_text, keep_exac
                 )
 
         final_ordered = [final_map[x["id"]] for x in batch_items]
-        atomic_write_text(final_path, json.dumps(final_ordered, indent=2, ensure_ascii=False) + "\n")
+        atomic_write_text(final_path, json.dumps(final_ordered, indent=JSON_INDENT, ensure_ascii=False) + "\n")
         atomic_write_text(
             report_path,
-            json.dumps({"batch": batch_name, "taken": taken, "rejected": rejected}, indent=2, ensure_ascii=False) + "\n",
+            json.dumps({"batch": batch_name, "taken": taken, "rejected": rejected}, indent=JSON_INDENT, ensure_ascii=False) + "\n",
         )
         return {"batch": batch_name, "ok": True, "skipped": False, "taken": len(taken), "rejected": len(rejected)}
     except Exception as exc:
@@ -660,7 +706,7 @@ canonical_names = {}
 
 if core_failures:
     log(f"Stopping before Stage 1B: {len(core_failures)} Stage 1A batch(es) failed.")
-    print(json.dumps({"draft_ok": len(core_results) - len(core_failures), "draft_failures": core_failures}, indent=2))
+    print(json.dumps({"draft_ok": len(core_results) - len(core_failures), "draft_failures": core_failures}, indent=JSON_INDENT))
 else:
     canonical_names = collect_canonical_names(manifest)
     if dep_batches:
@@ -678,7 +724,7 @@ else:
     draft_failures = [r for r in all_drafts if not r.get("ok")]
 
     if draft_failures:
-        print(json.dumps({"draft_ok": len(all_drafts) - len(draft_failures), "draft_failures": draft_failures}, indent=2))
+        print(json.dumps({"draft_ok": len(all_drafts) - len(draft_failures), "draft_failures": draft_failures}, indent=JSON_INDENT))
     else:
         all_batches = core_batches + dep_batches
         phase(f"Review all batches ({len(all_batches)})")
@@ -703,4 +749,4 @@ else:
         prompt_files = [r["prompt_file"] for r in review_results if r.get("prompt_file")]
         if prompt_files:
             summary["prompt_files"] = prompt_files
-        print(json.dumps(summary, indent=2))
+        print(json.dumps(summary, indent=JSON_INDENT))
