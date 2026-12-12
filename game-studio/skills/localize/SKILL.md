@@ -142,8 +142,9 @@ scope is every table, or the one table or the list of keys that the args or the 
    batches of at most 140–200 entries (use smaller batches of ~20–25 for long-prose tables
    such as codex, lore, or dialogue so output stays compact). Write each batch to
    `work/<code>/<table>-NN.json` as `[{"id", "source", "context", "max"}]` (omit `max`
-   when there is none), plus `work/<code>/manifest.json` listing every table and its batch
-   paths.
+   when there is none), plus `work/<code>/manifest.json` as
+   `{"tables": [{"table": "<table>", "batches": ["<table>-01.json", ...]}]}` (paths may be
+   absolute, CWD-relative, or `work/<code>/`-relative).
    - **Run `<skill dir>/scripts/workflow_translate.py` through `run_workflow`** with
      `model="inherit"` (do not downgrade translation quality to `flash`), in parallel waves
      (default `wave_size: 7`), with per-worker error handling and resumability (skip
@@ -163,8 +164,9 @@ scope is every table, or the one table or the list of keys that the args or the 
      **fresh** agent (`model="inherit"`, no shared conversation history with the
      translator) per batch using the Review prompt in `<skill dir>/references/prompt.md`.
      Save its JSON fixes to `<table>-NN.reply.json`. Validate every suggested fix
-     individually through `check_strings.py`, glossary `KEEP` guards, charset/token
-     checks, and `max` caps; reject any fix that fails or breaks a glossary/register rule,
+     individually against the full batch through `check_strings.py`, exact-match glossary
+     `KEEP` guards, charset/token checks, and `max` caps (while the reviewer prompt checks
+     broader glossary and register consistency); reject any fix that fails validation,
      record taken and rejected fixes in `<table>-NN.review-report.json`, and write
      `<table>-NN.final.json`.
    - **Optional manual paste (`review_mode: "prompt-file"`):** Use only when the user
@@ -195,9 +197,9 @@ scope is every table, or the one table or the list of keys that the args or the 
    layout tests, and any demo/build-flavor contract tests. When a layout-fit test flags an
    overlong string, tighten the translation **and** record its discovered `max` cap in
    `<docroot>/localization/strings-meta.json` so every later language obeys it up front.
-   Delete `<docroot>/localization/work/<code>/` once merged and green.
 9. **Status and report.** Set the Status: `drafted <n> of <total>` for a partial run, then
-   `reviewed` or `not reviewed`, then `checked <date>`. Report:
+   `reviewed` or `not reviewed`, then `checked <date>`. Collect draft flags and review
+   counts from `work/<code>/` before deleting `<docroot>/localization/work/<code>/`. Report:
    - the keys translated in each table, out of its total;
    - the flags from the drafts (`length`, `context`, `glossary`, `culture`), each with its
      key;
