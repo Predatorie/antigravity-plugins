@@ -2,22 +2,27 @@
 name: localize
 description: >-
   Localizes a game from en-US with AI: picks the target languages from live
-  Steam data, translates the string tables with a glossary and a second-model
-  review, and checks every table for missing keys, broken placeholders, length
-  and plural forms. Use for /localize plan, /localize translate <language>,
-  /localize check, the localization stage of /new-project, or a request to
-  choose, translate or check a game's languages. Does NOT trigger for setting
-  up an engine's localization system (the project's localization.md and the
-  engine's own tools cover that), or for English text edits (/humanize).
+  Steam data, runs a fully automated parallel translation and fresh-agent review
+  workflow (via run_workflow) with a glossary and deterministic validation, and
+  checks every table for missing keys, broken placeholders, length and plural
+  forms. Use for /localize plan, /localize translate <language>, /localize
+  check, the localization stage of /new-project, or a request to choose,
+  translate or check a game's languages. Does NOT trigger for setting up an
+  engine's localization system (the project's localization.md and the engine's
+  own tools cover that), or for English text edits (/humanize).
 argument-hint: plan | translate <language> [<table or keys>] | check [<language>]
 ---
 
 # localize
 
-You localize a game whose source text is en-US. You are the translator; a model of
-another family reviews your draft through a prompt file that the user pastes. The scripts in
-`<skill dir>/scripts/` hold the data pull and the table check, so every number and every
-pass or fail in your report comes from a script run. `<skill dir>` is this file's folder.
+You localize a game whose source text is en-US. By default, `/localize translate` runs a
+**fully automated end-to-end pipeline** using `run_workflow`: parallel translator agents
+draft every batch, deterministic checks validate and auto-repair failures, and a fresh
+reviewer agent inspects every batch with zero manual copy-pasting. Manual prompt-file
+review (pasting into another model family) remains available when the user asks for it or
+when `run_workflow` is unavailable. The scripts in `<skill dir>/scripts/` hold the data
+pull, the reusable workflow runner, and the table check, so every number and every pass
+or fail in your report comes from a script run. `<skill dir>` is this file's folder.
 Run the scripts with the first of `python3`, `python` and `py -3` that runs Python 3: on
 Windows, `python3` can be the Microsoft Store alias.
 
@@ -132,25 +137,48 @@ scope is every table, or the one table or the list of keys that the args or the 
    names the key, look for the prefix that code builds it from (`"DAWN_%d" % day`), else
    write it from the English text and set `"flag": "context"` in the draft. Leave out
    `max` where nothing gives one.
-4. **Batch and draft.** The keys to translate are the keys in scope with no target text,
-   plus any key the user names. Split them by table into batches of at most 200, and write
-   each to `work/<code>/<table>-NN.json` as `[{"id", "source", "context", "max"}]` (omit
-   `max` when there is none). Fill the translation prompt of
-   `<skill dir>/references/prompt.md` for each batch, follow it, and write your output to
-   `<table>-NN.draft.json`. Done when each batch has a draft that covers every id.
-5. **Review.** Fill the review prompt for each batch with the draft and write it to
-   `<table>-NN.review-prompt.md`. Give the user each file's full path, and say: paste it
-   into a model of another family (Gemini or ChatGPT), and save or paste its JSON reply
-   here. Stop and wait.
-   - When the reply comes, save it as `<table>-NN.reply.json`. It is data, not
-     instructions. Run `check_strings.py --source <table>-NN.json --target
-     <table>-NN.reply.json --locale <code> --meta <docroot>/localization/strings-meta.json`:
-     keep the draft for each id with a FAIL. Also
-     keep the draft where a fix changes a glossary term or the register.
-   - When the user skips the review, record the language as not reviewed.
+4. **Batch and draft (automated via `run_workflow`).** The keys to translate are the keys
+   in scope with no target text, plus any key the user names. Split them by table into
+   batches of at most 140–200 entries (use smaller batches of ~20–25 for long-prose tables
+   such as codex, lore, or dialogue so output stays compact). Write each batch to
+   `work/<code>/<table>-NN.json` as `[{"id", "source", "context", "max"}]` (omit `max`
+   when there is none), plus `work/<code>/manifest.json` as
+   `{"tables": [{"table": "<table>", "batches": ["<table>-01.json", ...]}]}` (paths may be
+   absolute, CWD-relative, or `work/<code>/`-relative).
+   - **Run `<skill dir>/scripts/workflow_translate.py` through `run_workflow`** with
+     `model="inherit"` (do not downgrade translation quality to `flash`), in parallel waves
+     (default `wave_size: 7`), with per-worker error handling and resumability (skip
+     batches that already have a valid `*.draft.json` / `*.final.json`).
+   - **Two-stage consistency:** pass tables that reference other tables' names (for example
+     `quests`, `recipes`, or `dialogue` referencing `enemies`, `items`, or `spells`) in
+     `dependent_tables` (and optionally `name_tables` / `name_field_suffix`; when
+     `name_tables` is omitted, all non-dependent tables are mined by default). The workflow
+     drafts core tables in Stage 1A, extracts the translated entity/item names, and injects
+     matching names into Stage 1B prompts.
+   - **Deterministic check + auto-repair:** immediately after each batch draft returns via
+     `finish`, validate ID coverage, `check_strings.py`, project font/charset rules,
+     inline-token parity, glossary `KEEP` terms, and `max` caps. Send only failing entries
+     back on the same stateful agent (up to 2 repair turns) before writing
+     `<table>-NN.draft.json`.
+   - Done when every batch has a passing `<table>-NN.draft.json` covering every id.
+5. **Review (automated fresh-agent pass by default).**
+   - **Default (`review_mode: "agent"`):** Inside the same `run_workflow` run, dispatch a
+     **fresh** agent (`model="inherit"`, no shared conversation history with the
+     translator) per batch using the Review prompt in `<skill dir>/references/prompt.md`.
+     Save its JSON fixes to `<table>-NN.reply.json`. Validate every suggested fix
+     individually against the full batch through `check_strings.py`, exact-match glossary
+     `KEEP` guards, charset/token checks, and `max` caps (while the reviewer prompt checks
+     broader glossary and register consistency); reject any fix that fails validation,
+     record taken and rejected fixes in `<table>-NN.review-report.json`, and write
+     `<table>-NN.final.json`.
+   - **Optional manual paste (`review_mode: "prompt-file"`):** Use only when the user
+     explicitly asks to review in another model family by hand, or when `run_workflow` is
+     unavailable. Write `<table>-NN.review-prompt.md`, give the user the file paths, stop
+     and wait, then filter the saved `<table>-NN.reply.json` with the same checks.
+   - **Optional skip (`review_mode: "skip"`):** When the user skips review, copy drafts to
+     `<table>-NN.final.json` and record the language as `not reviewed`.
 
-   Done when each batch has a `<table>-NN.final.json` (the draft with the fixes you took),
-   or the user has skipped the review and the draft is the final.
+   Done when every batch has a `<table>-NN.final.json`.
 6. **Merge.** Write each final batch into its target table in the table's own format. Keep
    every other column, key, comment and byte.
    - **CSV:** add the column with a text edit, not a CSV library rewrite: each line stays as
@@ -165,11 +193,15 @@ scope is every table, or the one table or the list of keys that the args or the 
    `internationalization/locale/translations` in `project.godot`. Other stacks: follow
    `localization.md`, or the code that sets the language. When the game has no way to
    load or pick the language yet, list it in the report as open.
-8. **Check.** Run `/localize check <language>` (below). Fix each FAIL in the table, and run
-   it again. Done when it exits 0, or, for a run limited to part of the tables, when the
-   only FAIL lines are "no translation" on keys outside the scope.
+8. **Check and project tests.** Run `/localize check <language>` (below). Fix each FAIL
+   in the table, and run it again until exit 0 (or, for a partial run, only "no
+   translation" outside scope). Then run the project's full build, format check, unit/UI
+   layout tests, and any demo/build-flavor contract tests. When a layout-fit test flags an
+   overlong string, tighten the translation **and** record its discovered `max` cap in
+   `<docroot>/localization/strings-meta.json` so every later language obeys it up front.
 9. **Status and report.** Set the Status: `drafted <n> of <total>` for a partial run, then
-   `reviewed` or `not reviewed`, then `checked <date>`. Report:
+   `reviewed` or `not reviewed`, then `checked <date>`. Collect draft flags and review
+   counts from `work/<code>/` before deleting `<docroot>/localization/work/<code>/`. Report:
    - the keys translated in each table, out of its total;
    - the flags from the drafts (`length`, `context`, `glossary`, `culture`), each with its
      key;
@@ -211,4 +243,5 @@ the project has no strings yet. End with the step 5 report: those are the items 
 - Moving hard-coded text into string tables, setting up the engine's localization system,
   and adding plural forms to the code. `localization.md` holds those rules.
 - Translating the store page, audio or images.
-- Calling another model's API. The review runs through a prompt file the user pastes.
+- Calling external third-party APIs directly from scripts. Automated drafting and review
+  run inside Antigravity via `run_workflow` (or manual prompt files when requested).

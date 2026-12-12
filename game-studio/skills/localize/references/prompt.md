@@ -1,8 +1,11 @@
 # Translation and review prompts
 
-`/localize translate` fills each `{{slot}}` and uses the translation prompt as its own
-instructions for a batch. It writes the review prompt to a file for the user to paste into a
-model of another family. Fill the slots from these sources:
+`/localize translate` fills each `{{slot}}` and runs both prompts automatically inside
+`scripts/workflow_translate.py` via `run_workflow` (parallel translator agents using the
+Translation prompt, followed by fresh reviewer agents using the Review prompt, returning
+structured JSON via `finish`). When the user explicitly requests manual cross-family
+review (or when `run_workflow` is unavailable), it writes the Review prompt to
+`<table>-NN.review-prompt.md` for pasting. Fill the slots from these sources:
 
 | Slot | Source |
 | --- | --- |
