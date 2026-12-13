@@ -32,8 +32,11 @@ chmod +x ~/.gemini/config/synced-plugins/game-studio/skills/security-review/scri
 (cd ~/.gemini/config/synced-plugins && /bin/bash game-studio/skills/security-review/scripts/security-cadence.sh --check)
 # Expect: OK: ... or DUE: ... (exit 0)
 
-# 4. Optional if not yet done: pixel-art-pipeline prerequisites
+# 4. Verify pixel-art-pipeline character IK/gait scripts and prerequisites
 python3 -m pip install --upgrade pillow numpy
+for s in build_mannequin_library.py extract_nb3_strip.py stabilize_strip.py assemble_sheet.py process_character_strip.py generate_normals.py; do
+  python3 ~/.gemini/config/synced-plugins/game-studio/skills/pixel-art-pipeline/scripts/$s --selftest
+done
 dotnet tool install -g dotnet-mgfxc || dotnet tool update -g dotnet-mgfxc
 ```
 
@@ -66,8 +69,12 @@ Push-Location "$env:USERPROFILE\.gemini\config\synced-plugins"
 Pop-Location
 # Expect: OK: ... or DUE: ... (exit 0)
 
-# 4. Optional if not yet done: pixel-art-pipeline prerequisites
+# 4. Verify pixel-art-pipeline character IK/gait scripts and prerequisites
 python -m pip install --upgrade pillow numpy
+$PixelScripts = "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\pixel-art-pipeline\scripts"
+foreach ($s in "build_mannequin_library.py","extract_nb3_strip.py","stabilize_strip.py","assemble_sheet.py","process_character_strip.py","generate_normals.py") {
+  python "$PixelScripts\$s" --selftest
+}
 dotnet tool update -g dotnet-mgfxc
 ```
 
@@ -78,6 +85,7 @@ Confirm:
 - `code-reviewer` appears in available subagents.
 
 ## What I did this session
+- Added `/pixel-art-pipeline character` mode (clean-room lean integration of `nb3-pixel-character-craft` CC0/MIT 2-Bone IK mannequins, sub-pixel grid extraction, Gait Physics QC, auto-mirrored multi-direction assembly, and `process_character_strip.py` chained into `snap_palette.py` + per-row Aseprite 1-px outline + multi-row `generate_normals.py`/`validate_normals.py`; updated `SKILL.md`, `rules/pixel-art-pipeline.md`, `references/character-prompts.md`, `THIRD_PARTY_LICENSES.md`, and `README.md`).
 - Added standalone `/be-ambitious` skill (`game-studio/skills/be-ambitious/SKILL.md` + MIT `LICENSE`) and updated `THIRD_PARTY_LICENSES.md` and `README.md` (2026-12-13).
 - Added pure-Antigravity synced rules to `game-studio/rules/`:
   - `engineering-standards.md` (Architecture & Design, Unit & UI Test Coverage, Localization, Exception & Error Handling, No AI Tells in UI, Fresh-Agent Code Review gate, Security-by-Default & Every-10th-PR `/security-review`).
@@ -97,7 +105,7 @@ Confirm:
 - **PowerShell `~` safety:** Documented explicit `$env:USERPROFILE` invocation for `C:\Program Files\Git\bin\bash.exe` on Windows because PowerShell does not expand `~` for external executables.
 
 ## Files & pointers
-- Touched: `.gitignore`, `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/{global-directives.md,writing.md,engineering-standards.md,aaa-screen-quality-bar.md,no-secrets-in-git.md}`, `game-studio/agents/code-reviewer.md`, `game-studio/skills/code-review/**`, `game-studio/skills/security-review/**`
+- Touched: `.gitignore`, `README.md`, `THIRD_PARTY_LICENSES.md`, `doc/handoffs/mick.md`, `game-studio/rules/{global-directives.md,writing.md,engineering-standards.md,aaa-screen-quality-bar.md,no-secrets-in-git.md,pixel-art-pipeline.md}`, `game-studio/agents/code-reviewer.md`, `game-studio/skills/code-review/**`, `game-studio/skills/security-review/**`, `game-studio/skills/pixel-art-pipeline/**`
 - Start at: `doc/handoffs/mick.md` and `README.md`
 
 ---
