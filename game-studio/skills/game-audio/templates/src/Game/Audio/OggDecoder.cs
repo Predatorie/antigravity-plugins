@@ -64,11 +64,13 @@ internal static class OggDecoder
         }
 
         var frames = reader.TotalSamples;
-        var capacity = frames * channels * BytesPerSample;
-        if (frames <= 0 || capacity > MaxPcmBytes)
+        var maxFrames = MaxPcmBytes / (channels * BytesPerSample);
+        if (frames <= 0 || frames > maxFrames)
         {
             throw new InvalidDataException($"Music '{name}' reports {frames} frames; the player takes up to {MaxPcmBytes} bytes of PCM.");
         }
+
+        var capacity = frames * channels * BytesPerSample;
 
         // A whole number of frames per read, so a chunk never ends between a left and a right sample.
         var chunk = new float[Math.Max(channels, chunkSamples - (chunkSamples % channels))];

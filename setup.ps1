@@ -40,7 +40,19 @@ if (-not $exists) {
 
 $data["entries"] = $entries
 $json = $data | ConvertTo-Json -Depth 10
-[System.IO.File]::WriteAllText($PluginsJson, $json + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding $false))
+$tmpJson = Join-Path $ConfigDir (".plugins.json.tmp." + [System.Guid]::NewGuid().ToString("N"))
+try {
+    [System.IO.File]::WriteAllText($tmpJson, $json + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding $false))
+    if (Test-Path -LiteralPath $PluginsJson) {
+        [System.IO.File]::Replace($tmpJson, $PluginsJson, $null)
+    } else {
+        [System.IO.File]::Move($tmpJson, $PluginsJson)
+    }
+} finally {
+    if (Test-Path -LiteralPath $tmpJson) {
+        Remove-Item -Force -ErrorAction SilentlyContinue -LiteralPath $tmpJson
+    }
+}
 
 Write-Host "Registered $RepoDir in $PluginsJson."
 Write-Host "Antigravity will pick up all plugins automatically on the next turn."

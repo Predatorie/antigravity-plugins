@@ -44,9 +44,10 @@ RESULT_FILE = "market.json"
 LANGUAGE_HEADING = '<div class="stats_col_left">Language</div>'
 # A Steam app id is digits only. An id from SteamSpy names a file under apps/, so any
 # other id ("../x", "/abs/path") would let a bad reply write or read outside that folder.
-APP_ID_PATTERN = re.compile(r"\d+")
+APP_ID_PATTERN = re.compile(r"[0-9]+", re.ASCII)
 
 REQUEST_TIMEOUT_S = 20
+MAX_RESPONSE_BYTES = 10 * 1024 * 1024
 # The store API throttles bursts; this gap keeps 200 requests inside its limit.
 APP_REQUEST_GAP_S = 0.4
 DEFAULT_GAMES = 100
@@ -61,7 +62,10 @@ ROWS_SHOWN = 20
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=REQUEST_TIMEOUT_S) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+        data = resp.read(MAX_RESPONSE_BYTES + 1)
+        if len(data) > MAX_RESPONSE_BYTES:
+            raise OSError(f"Response from {url} exceeded {MAX_RESPONSE_BYTES} bytes")
+        return data.decode("utf-8", errors="replace")
 
 
 def norm_language(name):

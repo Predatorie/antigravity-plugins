@@ -24,7 +24,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 
 def find_aseprite_binary() -> str | None:
     env_bin = os.environ.get("ASEPRITE")
-    if env_bin and Path(env_bin).exists():
+    if env_bin and Path(env_bin).is_file():
         return env_bin
 
     on_path = shutil.which("aseprite")
@@ -39,16 +39,16 @@ def find_aseprite_binary() -> str | None:
         Path(os.path.expanduser("~/.local/share/Steam/steamapps/common/Aseprite/aseprite")),
     ]
     for candidate in candidates:
-        if candidate.exists():
+        if candidate.is_file():
             return str(candidate)
     return None
 
 
 def resolve_sibling_script(name: str) -> Path:
-    local_tools = Path("tools") / name
-    if local_tools.exists():
-        return local_tools
-    return SCRIPT_DIR / name
+    sibling = SCRIPT_DIR / name
+    if sibling.is_file():
+        return sibling
+    return Path("tools") / name
 
 
 def process_strip(
