@@ -10,9 +10,10 @@ description: >-
   pixel-aligned tangent-space normal maps with deferred MonoGame HLSL
   lighting. Use for /pixel-art-pipeline new (install tools and MonoGame
   lighting templates), /pixel-art-pipeline arena,
-  /pixel-art-pipeline character, /pixel-art-pipeline strip,
-  /pixel-art-pipeline normals, /pixel-art-pipeline check, or whenever
-  creating, animating, lighting, or auditing 2D pixel-art game assets.
+  /pixel-art-pipeline character, /pixel-art-pipeline pixellab,
+  /pixel-art-pipeline strip, /pixel-art-pipeline normals,
+  /pixel-art-pipeline check, or whenever creating, animating, lighting,
+  or auditing 2D pixel-art game assets.
 ---
 
 # pixel-art-pipeline
@@ -31,7 +32,10 @@ docs/art/style-anchor.png  (one style key on every image call)
          +--> [Humanoid Character] -> build_mannequin_library.py (2-Bone IK #FF00FF 2x4)
          |         -> Nano Banana 3 -> extract_nb3_strip.py -> assemble_sheet.py (Gait QC)
          |         -> process_character_strip.py (palette snap + Aseprite 1-px outline)
-         |         (PixelLab PixMiniMax remains available for non-humanoid / custom cycles)
+         |                                                                 |
+         +--> [Non-Humanoid / Quadruped / Custom Motion] (Auto PixelLab Fallback)
+         |         -> NB3 ref1 -> PixelLab animate_image_pixminimax
+         |         -> snap_palette.py + Aseprite 1-px outline              |
          |                                                                 |
          +--> [Prop / Vehicle / VFX] -> make_prop_strip_canvas.py -> Nano Banana -> process_prop_strip.py
                                                                            |
@@ -41,6 +45,17 @@ docs/art/style-anchor.png  (one style key on every image call)
                                                                            v
                        [mgfxc -> world_lit2d.mgfx] + [WorldLightPool] -> Lit 2D World
 ```
+
+## Automatic Asset Router
+
+Pick the route automatically from the requested asset type without asking the user which generator to use:
+
+| Requested Asset | Route Automatically | Generator | Mandatory Studio Finish |
+| --- | --- | --- | --- |
+| Arenas, maps, level backdrops | `/pixel-art-pipeline arena` | LDtk `1:1` plate + Nano Banana 3 | `snap_palette.py` + `generate_normals.py --refine-ai` + `validate_normals.py` |
+| Humanoid characters (`topdown4`/`iso8` idle, walk, run at `32`–`128 px`) | `/pixel-art-pipeline character` | 2-Bone IK mannequin cards + Nano Banana 3 | `process_character_strip.py` (extract, Gait QC, auto-mirror, palette snap, Aseprite 1-px outline, normals) |
+| Props, vehicles, wheeled objects, VFX | `/pixel-art-pipeline strip` | `#FF00FF` strip canvas + Nano Banana 3 | `process_prop_strip.py` (slice, palette snap, Aseprite 1-px outline, normals) |
+| Quadrupeds (e.g., horses), non-humanoid creatures, side-scrollers, custom combat/attack motions | `/pixel-art-pipeline pixellab` | NB3 `ref1` + PixelLab `animate_image_pixminimax` | Stitch horizontal strip -> `snap_palette.py --keep-size` + Aseprite 1-px outline + `generate_normals.py` + `validate_normals.py` |
 
 ## Copy Map (`/pixel-art-pipeline new`)
 
@@ -110,6 +125,26 @@ Use this as the default path for humanoid `topdown4` and `iso8` idle, walk, and 
    - Assemble, auto-mirror (`W <- E`, `NW <- NE`, `SW <- SE`), verify Gait Physics QC, palette-snap, outline in Aseprite, and generate paired `*_n.png` normal map in one command:
      `python3 tools/process_character_strip.py --input-dir docs/art/strips --perspective topdown4 --archetype studio_64 --prefix <char> --palette data/palettes/<act>.json --output assets/sprites/<char>_walk.png`
    - Keep `--lock-head` OFF on `studio_64` / `heroic_128` for natural living-spine motion; reserve `--lock-head` for oversized hats on `chibi_32` / `cozy_48`.
+
+### `/pixel-art-pipeline pixellab` (Automatic Fallback -> Studio Finish)
+
+Trigger this route automatically whenever an animated asset does not fit the humanoid `topdown4`/`iso8` 2-Bone IK mannequin rig (quadrupeds such as horses, monsters, slimes, mechs, pure side-scroller profiles, or bespoke combat/attack cycles).
+
+1. **Check PixelLab MCP availability & balance:** Call `get_balance` on the `pixellab` MCP server. If `pixellab` is disabled or has insufficient credits, stop and report the block to the user rather than generating unguided multi-frame freehand AI sheets.
+2. **Lock `ref1` on the studio style:** Generate the first-frame sprite with `image-generator` anchored to `docs/art/style-anchor.png`, downscale/snap to the target cell size (max `256x256` for `animate_image_pixminimax`), and save to `docs/art/raw/<asset>_ref1.png`.
+3. **Upload & Animate via `animate_image_pixminimax`:**
+   - Call `get_upload_url`, upload `<asset>_ref1.png` to obtain `upload:<id>` (always prefer `first_frame_url="upload:<id>"` over inline `first_frame_base64`, which can truncate).
+   - Call `animate_image_pixminimax` with `first_frame_url`, `description` (motion only, e.g. `"horse trotting smoothly in a loop"`), `frame_count` (`4` for idle, `8` for walk/trot/run, multiples of `4`), `direction` (`south`/`north`/`east`/`west`/`south-east`/`south-west`/`north-east`/`north-west`), `view` (`low top-down`/`high top-down`/`side`), `no_background=true`, and optional `last_frame_url` to pin loop endpoints.
+   - Wait via `wait_for_jobs` and fetch frames with `get_image(job_id)` (returns `frame_count + 1` frames where index `0` is the unchanged input frame).
+   - Mirror symmetric directions horizontally cell-by-cell (`W <- E`, `NW <- NE`, `SW <- SE`) rather than paying for redundant mirror generations.
+4. **Mandatory Studio Finish Chain (matches every Nano Banana asset):**
+   - Stitch the selected loop frames (`N` equal-size RGBA cells) into a horizontal strip `docs/art/strips/<asset>_<cycle>_raw.png`.
+   - Palette-snap onto the shared Act/game palette:
+     `python3 tools/snap_palette.py --input docs/art/strips/<asset>_<cycle>_raw.png --output docs/art/strips/<asset>_<cycle>_snapped.png --palette data/palettes/<act>.json --subset all --keep-size`
+   - Run the Aseprite CLI 1-px exterior outline pass via `tools/aseprite_import_strip.lua` (writing `assets/sprites/<asset>_<cycle>.png` and `.aseprite`), or copy the snapped PNG if Aseprite CLI is not installed.
+   - Generate and validate the paired tangent-space normal map:
+     `python3 tools/generate_normals.py --sprite assets/sprites/<asset>_<cycle>.png --cell <cell_w> && python3 tools/validate_normals.py --diffuse assets/sprites/<asset>_<cycle>.png --normal assets/sprites/<asset>_<cycle>_n.png`
+   - Visually inspect the finished strip for alternating limb cycles, zero stray specks, crisp 1-px exterior outline, and clean loop wrap before committing.
 
 ### `/pixel-art-pipeline strip` (Single-Call Magenta Props, Vehicles & VFX)
 
