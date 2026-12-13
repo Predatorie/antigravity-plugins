@@ -32,10 +32,11 @@
           Outputs="@(GameShaderSource->'$(IntermediateOutputPath)shaders/%(Filename).mgfx')">
     <MakeDir Directories="$(IntermediateOutputPath)shaders" />
     <PropertyGroup>
-      <_ShaderWineEnv Condition="'$(GameShaderWinePrefix)' != ''">MGFXC_WINE_PATH=&quot;$(GameShaderWinePrefix)&quot; WINEDEBUG=-all </_ShaderWineEnv>
-      <_ShaderWineEnv Condition="'$(GameShaderWinePrefix)' == ''"></_ShaderWineEnv>
+      <_ShaderWineEnvVars Condition="'$(GameShaderWinePrefix)' != ''">MGFXC_WINE_PATH=$([MSBuild]::Escape($(GameShaderWinePrefix)));WINEDEBUG=-all</_ShaderWineEnvVars>
+      <_ShaderWineEnvVars Condition="'$(GameShaderWinePrefix)' == ''"></_ShaderWineEnvVars>
     </PropertyGroup>
-    <Exec Command="$(_ShaderWineEnv)&quot;$(GameShaderMgfxc)&quot; &quot;%(GameShaderSource.FullPath)&quot; &quot;$(IntermediateOutputPath)shaders/%(GameShaderSource.Filename).mgfx&quot; /Profile:OpenGL"
+    <Exec Command="&quot;$(GameShaderMgfxc)&quot; &quot;%(GameShaderSource.FullPath)&quot; &quot;$(IntermediateOutputPath)shaders/%(GameShaderSource.Filename).mgfx&quot; /Profile:OpenGL"
+          EnvironmentVariables="$(_ShaderWineEnvVars)"
           IgnoreStandardErrorWarningFormat="true"
           StandardErrorImportance="low" />
     <ItemGroup>

@@ -12,7 +12,7 @@ mkdir -p "${CONFIG_DIR}"
 
 if command -v python3 >/dev/null 2>&1; then
   python3 - "${PLUGINS_JSON}" "${REPO_DIR}" <<'PY'
-import json, os, sys
+import json, os, sys, tempfile
 
 cfg_path, repo_dir = sys.argv[1], sys.argv[2]
 data = {}
@@ -38,34 +38,49 @@ if not already:
 
 data["entries"] = entries
 
-with open(cfg_path, "w", encoding="utf-8") as f:
-    json.dump(data, f, indent=2)
-    f.write("\n")
+cfg_dir = os.path.dirname(os.path.abspath(cfg_path))
+fd, tmp_path = tempfile.mkstemp(prefix=".plugins.json.", dir=cfg_dir)
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+        f.write("\n")
+    os.replace(tmp_path, cfg_path)
+except BaseException:
+    if os.path.exists(tmp_path):
+        os.unlink(tmp_path)
+    raise
 PY
 elif command -v jq >/dev/null 2>&1; then
+  tmp="$(mktemp "${PLUGINS_JSON}.tmp.XXXXXX")"
+  trap 'rm -f "${tmp}"' EXIT INT TERM
   if [ -s "${PLUGINS_JSON}" ]; then
-    tmp="$(mktemp)"
     jq --arg p "${REPO_DIR}" '
       .entries = ((.entries // []) | if any(.path == $p) then . else . + [{path: $p}] end)
     ' "${PLUGINS_JSON}" > "${tmp}" && mv "${tmp}" "${PLUGINS_JSON}"
   else
-    jq -n --arg p "${REPO_DIR}" '{entries: [{path: $p}]}' > "${PLUGINS_JSON}"
+    jq -n --arg p "${REPO_DIR}" '{entries: [{path: $p}]}' > "${tmp}" && mv "${tmp}" "${PLUGINS_JSON}"
   fi
+  trap - EXIT INT TERM
 else
   if [ -s "${PLUGINS_JSON}" ]; then
     echo "Error: ${PLUGINS_JSON} already exists and neither python3 nor jq is installed to merge it safely." >&2
     echo "Add {\"path\": \"${REPO_DIR}\"} to its \"entries\" array manually." >&2
     exit 1
   fi
-  cat <<EOF > "${PLUGINS_JSON}"
+  escaped_repo="$(printf '%s' "${REPO_DIR}" | sed 's/\\/\\\\/g; s/"/\\"/g')"
+  tmp="$(mktemp "${PLUGINS_JSON}.tmp.XXXXXX")"
+  trap 'rm -f "${tmp}"' EXIT INT TERM
+  cat <<EOF > "${tmp}"
 {
   "entries": [
     {
-      "path": "${REPO_DIR}"
+      "path": "${escaped_repo}"
     }
   ]
 }
 EOF
+  mv "${tmp}" "${PLUGINS_JSON}"
+  trap - EXIT INT TERM
 fi
 
 echo "Registered ${REPO_DIR} in ${PLUGINS_JSON}."
