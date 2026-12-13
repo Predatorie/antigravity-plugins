@@ -163,20 +163,50 @@ def generate_sprite_frame_normal(
     return out
 
 
+def _infer_meta_cell_size(src_path: Path, width: int, height: int) -> tuple[int, int] | None:
+    """Read sibling <stem>.meta.json cellSize ([cw, ch]) for multi-row character sheets."""
+    meta_path = src_path.with_suffix(".meta.json")
+    if not meta_path.is_file():
+        return None
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    cell_size = meta.get("cellSize")
+    if (
+        isinstance(cell_size, list)
+        and len(cell_size) == 2
+        and all(isinstance(v, int) and v > 0 for v in cell_size)
+    ):
+        cw, ch = cell_size
+        if width % cw == 0 and height % ch == 0:
+            return cw, ch
+    return None
+
+
 def generate_sprite_sheet_normal(src_path: Path, out_path: Path, cell_px: int | None = None) -> None:
-    im = Image.open(src_path).convert("RGBA")
-    arr = np.array(im)
+    with Image.open(src_path) as im:
+        arr = np.array(im.convert("RGBA"))
     h, w, _ = arr.shape
-    frame_w = cell_px if cell_px else h
-    if frame_w <= 0 or w % frame_w != 0:
-        frame_w = w
-    n_frames = w // frame_w
+    meta_cell = _infer_meta_cell_size(src_path, w, h) if cell_px is None else None
+    if meta_cell is not None:
+        frame_w, frame_h = meta_cell
+    else:
+        frame_w = cell_px if cell_px else h
+        if frame_w <= 0 or w % frame_w != 0:
+            frame_w = w
+        frame_h = cell_px if (cell_px and cell_px > 0 and h % cell_px == 0) else h
+    n_cols = w // frame_w
+    n_rows = h // frame_h
 
     out = np.zeros_like(arr)
-    for i in range(n_frames):
-        x0 = i * frame_w
-        x1 = x0 + frame_w
-        out[:, x0:x1] = generate_sprite_frame_normal(arr[:, x0:x1])
+    for r in range(n_rows):
+        y0 = r * frame_h
+        y1 = y0 + frame_h
+        for c in range(n_cols):
+            x0 = c * frame_w
+            x1 = x0 + frame_w
+            out[y0:y1, x0:x1] = generate_sprite_frame_normal(arr[y0:y1, x0:x1])
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     Image.fromarray(out, mode="RGBA").save(out_path, "PNG", optimize=True)
@@ -192,15 +222,17 @@ def refine_ai_arena_normal(
     micro_detail: float = 0.35,
 ) -> None:
     """Snap a Nano Banana arena normal map to the pixel grid, blend micro-bevel relief, and unit-normalize."""
-    ai_im = Image.open(ai_normal_path).convert("RGB").resize((grid_w, grid_h), Image.Resampling.BILINEAR)
-    ai_arr = np.array(ai_im).astype(np.float32) / 255.0
+    with Image.open(ai_normal_path) as raw_ai:
+        ai_im = raw_ai.convert("RGB").resize((grid_w, grid_h), Image.Resampling.BILINEAR)
+        ai_arr = np.array(ai_im).astype(np.float32) / 255.0
     nx = ai_arr[..., 0] * 2.0 - 1.0
     ny = ai_arr[..., 1] * 2.0 - 1.0
     nz = np.maximum(ai_arr[..., 2] * 2.0 - 1.0, 0.25)
 
     if diffuse_path.exists() and micro_detail > 0.0:
-        diff_im = Image.open(diffuse_path).convert("RGB").resize((grid_w, grid_h), Image.Resampling.NEAREST)
-        lum = compute_luminance(np.array(diff_im))
+        with Image.open(diffuse_path) as raw_diff:
+            diff_im = raw_diff.convert("RGB").resize((grid_w, grid_h), Image.Resampling.NEAREST)
+            lum = compute_luminance(np.array(diff_im))
         gx, gy = sobel_gradients(lum)
         nx = nx - gx * micro_detail
         ny = ny + gy * micro_detail
@@ -222,8 +254,9 @@ def generate_arena_normal_from_diffuse(
     strength: float = 2.2,
 ) -> None:
     """Fallback procedural arena normal map from diffuse height gradients."""
-    diff_im = Image.open(diffuse_path).convert("RGB").resize((grid_w, grid_h), Image.Resampling.NEAREST)
-    lum = compute_luminance(np.array(diff_im))
+    with Image.open(diffuse_path) as raw_diff:
+        diff_im = raw_diff.convert("RGB").resize((grid_w, grid_h), Image.Resampling.NEAREST)
+        lum = compute_luminance(np.array(diff_im))
     gx, gy = sobel_gradients(lum)
     nx = -gx * strength
     ny = gy * strength
@@ -251,7 +284,8 @@ def run_selftest() -> None:
         Image.fromarray(arr, mode="RGBA").save(src)
 
         generate_sprite_sheet_normal(src, out, cell_px=16)
-        res = np.array(Image.open(out))
+        with Image.open(out) as out_im:
+            res = np.array(out_im)
         assert res.shape == (16, 32, 4)
         # Alpha matches exactly
         assert np.array_equal(res[..., 3] > 0, arr[..., 3] > 0), "Alpha mismatch!"
@@ -261,6 +295,19 @@ def run_selftest() -> None:
         # Top edge points up (+Y -> G > 128); bottom edge points down (G < 128)
         assert res[4, 8, 1] > 136, f"Expected up-facing normal on top edge, got G={res[4, 8, 1]}"
         assert res[12, 8, 1] < 120, f"Expected down-facing normal on bottom edge, got G={res[12, 8, 1]}"
+
+        # Multi-row 2x2 grid (32x32) auto-detected via sidecar .meta.json when cell_px=None
+        grid = np.vstack([arr, arr])
+        grid_src = tmp / "test_grid.png"
+        grid_meta = tmp / "test_grid.meta.json"
+        grid_out = tmp / "test_grid_n.png"
+        Image.fromarray(grid, mode="RGBA").save(grid_src)
+        grid_meta.write_text(json.dumps({"cellSize": [16, 16]}), encoding="utf-8")
+        generate_sprite_sheet_normal(grid_src, grid_out, cell_px=None)
+        with Image.open(grid_out) as grid_im:
+            grid_res = np.array(grid_im)
+        assert grid_res.shape == (32, 32, 4)
+        assert np.array_equal(grid_res[:16], grid_res[16:]), "Multi-row cells should produce identical domes"
     print("GENERATE_NORMALS_SELFTEST_OK")
 
 
@@ -271,7 +318,7 @@ def main() -> None:
     parser.add_argument("--diffuse", type=Path, help="Matching diffuse PNG (for --refine-ai or --arena-fallback).")
     parser.add_argument("--arena-fallback", action="store_true", help="Generate arena normal map from --diffuse.")
     parser.add_argument("--output", type=Path, help="Output *_n.png path.")
-    parser.add_argument("--cell", type=int, default=None, help="Optional sprite cell width (defaults to image height).")
+    parser.add_argument("--cell", type=int, default=None, help="Optional square cell size in px (defaults to sidecar .meta.json cellSize or image height).")
     parser.add_argument("--all-sprites", action="store_true", help="Generate *_n.png for all diffuse PNGs in assets/sprites/.")
     parser.add_argument("--selftest", action="store_true")
     args = parser.parse_args()
@@ -287,7 +334,7 @@ def main() -> None:
             if png.stem.endswith("_n"):
                 continue
             out = png.with_name(f"{png.stem}_n.png")
-            generate_sprite_sheet_normal(png, out)
+            generate_sprite_sheet_normal(png, out, cell_px=args.cell)
             count += 1
         print(f"Generated {count} sprite normal maps in {sprites_dir}")
         return
