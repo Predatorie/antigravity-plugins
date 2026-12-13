@@ -1,5 +1,5 @@
-# Handoff - mick - 2026-12-10
-Sync the new `game-studio` engineering standards, AAA coach-mark rule, `/code-review`, `/security-review` (with every-10th-PR `security-cadence.sh`), `code-reviewer` subagent, and `pixel-art-pipeline` across macOS, Windows, and Linux.
+# Handoff - mick - 2026-12-13
+Sync the new `game-studio` engineering standards, AAA coach-mark rule, `/code-review`, `/security-review` (with every-10th-PR `security-cadence.sh`), `/be-ambitious`, automated `/localize` workflow, `code-reviewer` subagent, and `pixel-art-pipeline` across macOS, Windows, and Linux.
 
 ## Resume here
 **Next step (AGENT ACTION ON MAC / WINDOWS FIRST):**
@@ -74,10 +74,11 @@ dotnet tool update -g dotnet-mgfxc
 ### Verify in a Fresh Antigravity Session (All Platforms)
 Confirm:
 - `engineering-standards.md`, `aaa-screen-quality-bar.md` (with Rule 9 Coach Marks), and `no-secrets-in-git.md` load from `synced-plugins/game-studio/rules/` with no local duplicates.
-- `/code-review` and `/security-review` appear in the `/` skill menu.
+- `/code-review`, `/security-review`, and `/be-ambitious` appear in the `/` skill menu.
 - `code-reviewer` appears in available subagents.
 
 ## What I did this session
+- Added standalone `/be-ambitious` skill (`game-studio/skills/be-ambitious/SKILL.md` + MIT `LICENSE`) and updated `THIRD_PARTY_LICENSES.md` and `README.md` (2026-12-13).
 - Added pure-Antigravity synced rules to `game-studio/rules/`:
   - `engineering-standards.md` (Architecture & Design, Unit & UI Test Coverage, Localization, Exception & Error Handling, No AI Tells in UI, Fresh-Agent Code Review gate, Security-by-Default & Every-10th-PR `/security-review`).
   - `aaa-screen-quality-bar.md` (moved from local `~/.gemini/config/rules/` and added Rule 9: Contextual Coach Marks for First-Time Players, settings-toggleable and game-themed).
@@ -100,4 +101,4 @@ Confirm:
 - Start at: `doc/handoffs/mick.md` and `README.md`
 
 ---
-_Updated on 2026-12-10._
+_Updated on 2026-12-13._
