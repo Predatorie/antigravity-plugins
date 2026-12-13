@@ -85,6 +85,7 @@ Confirm:
 - `code-reviewer` appears in available subagents.
 
 ## What I did this session
+- Added automatic asset routing and `/pixel-art-pipeline pixellab` fallback -> Studio Finish workflow in `game-studio/rules/pixel-art-pipeline.md` and `game-studio/skills/pixel-art-pipeline/SKILL.md` so non-humanoids (e.g., horses/quadrupeds), side-scrollers, and bespoke combat cycles automatically route to PixelLab `animate_image_pixminimax` and finish through `snap_palette.py` + Aseprite 1-px outline + `generate_normals.py`/`validate_normals.py`.
 - Added `/pixel-art-pipeline character` mode (clean-room lean integration of `nb3-pixel-character-craft` CC0/MIT 2-Bone IK mannequins, sub-pixel grid extraction, Gait Physics QC, auto-mirrored multi-direction assembly, and `process_character_strip.py` chained into `snap_palette.py` + per-row Aseprite 1-px outline + multi-row `generate_normals.py`/`validate_normals.py`; updated `SKILL.md`, `rules/pixel-art-pipeline.md`, `references/character-prompts.md`, `THIRD_PARTY_LICENSES.md`, and `README.md`).
 - Added standalone `/be-ambitious` skill (`game-studio/skills/be-ambitious/SKILL.md` + MIT `LICENSE`) and updated `THIRD_PARTY_LICENSES.md` and `README.md` (2026-12-13).
 - Added pure-Antigravity synced rules to `game-studio/rules/`:
