@@ -1,7 +1,9 @@
 # {{PROJECT}} - Architecture
 
 {{PROJECT}} is a {{STACK}} game. This doc sets the stack, structure, patterns and build
-rules. When the code and this doc disagree, fix one of them in the same change.
+rules. When the code and this doc disagree, fix one of them in the same change. Once
+real code exists, run `/architect-analysis` to refresh this starter stub with a
+`file:line`-cited, adversarially audited architecture snapshot.
 
 ## Tech stack
 

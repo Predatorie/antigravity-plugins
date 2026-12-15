@@ -1,4 +1,4 @@
-# Handoff - mick - 2026-12-13
+# Handoff - mick - 2026-12-15
 Sync the new `game-studio` engineering standards, AAA coach-mark rule, `/code-review`, `/security-review` (with every-10th-PR `security-cadence.sh`), `/be-ambitious`, automated `/localize` workflow, `code-reviewer` subagent, and `pixel-art-pipeline` across macOS, Windows, and Linux.
 
 ## Resume here
@@ -37,6 +37,7 @@ python3 -m pip install --upgrade pillow numpy
 for s in build_mannequin_library.py extract_nb3_strip.py stabilize_strip.py assemble_sheet.py process_character_strip.py generate_normals.py; do
   python3 ~/.gemini/config/synced-plugins/game-studio/skills/pixel-art-pipeline/scripts/$s --selftest
 done
+python3 ~/.gemini/config/synced-plugins/game-studio/skills/architect-analysis/scripts/check_citations.py --selftest
 dotnet tool install -g dotnet-mgfxc || dotnet tool update -g dotnet-mgfxc
 ```
 
@@ -75,16 +76,18 @@ $PixelScripts = "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skil
 foreach ($s in "build_mannequin_library.py","extract_nb3_strip.py","stabilize_strip.py","assemble_sheet.py","process_character_strip.py","generate_normals.py") {
   python "$PixelScripts\$s" --selftest
 }
+python "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\architect-analysis\scripts\check_citations.py" --selftest
 dotnet tool update -g dotnet-mgfxc
 ```
 
 ### Verify in a Fresh Antigravity Session (All Platforms)
 Confirm:
 - `engineering-standards.md`, `aaa-screen-quality-bar.md` (with Rule 9 Coach Marks), and `no-secrets-in-git.md` load from `synced-plugins/game-studio/rules/` with no local duplicates.
-- `/code-review`, `/security-review`, and `/be-ambitious` appear in the `/` skill menu.
+- `/code-review`, `/security-review`, `/architect-analysis`, and `/be-ambitious` appear in the `/` skill menu.
 - `code-reviewer` appears in available subagents.
 
 ## What I did this session
+- Migrated `/architect-analysis` into pure-Antigravity `game-studio/skills/architect-analysis/` (`SKILL.md` adapted for `AGENTS.md` + `invoke_subagent` + `ask_question`, `stack-dotnet.md`, `stack-godot.md`, and cross-platform `scripts/check_citations.py` with built-in `--selftest` covering all contract and citation edge cases) and added pointers in `new-project` `architecture.md` templates (`monogame`, `godot-csharp`, `godot-gdscript`, `unreal`) and `README.md`.
 - Added automatic asset routing and `/pixel-art-pipeline pixellab` fallback -> Studio Finish workflow in `game-studio/rules/pixel-art-pipeline.md` and `game-studio/skills/pixel-art-pipeline/SKILL.md` so non-humanoids (e.g., horses/quadrupeds), side-scrollers, and bespoke combat cycles automatically route to PixelLab `animate_image_pixminimax` and finish through `snap_palette.py` + Aseprite 1-px outline + `generate_normals.py`/`validate_normals.py`.
 - Added `/pixel-art-pipeline character` mode (clean-room lean integration of `nb3-pixel-character-craft` CC0/MIT 2-Bone IK mannequins, sub-pixel grid extraction, Gait Physics QC, auto-mirrored multi-direction assembly, and `process_character_strip.py` chained into `snap_palette.py` + per-row Aseprite 1-px outline + multi-row `generate_normals.py`/`validate_normals.py`; updated `SKILL.md`, `rules/pixel-art-pipeline.md`, `references/character-prompts.md`, `THIRD_PARTY_LICENSES.md`, and `README.md`).
 - Added standalone `/be-ambitious` skill (`game-studio/skills/be-ambitious/SKILL.md` + MIT `LICENSE`) and updated `THIRD_PARTY_LICENSES.md` and `README.md` (2026-12-13).
@@ -106,8 +109,8 @@ Confirm:
 - **PowerShell `~` safety:** Documented explicit `$env:USERPROFILE` invocation for `C:\Program Files\Git\bin\bash.exe` on Windows because PowerShell does not expand `~` for external executables.
 
 ## Files & pointers
-- Touched: `.gitignore`, `README.md`, `THIRD_PARTY_LICENSES.md`, `doc/handoffs/mick.md`, `game-studio/rules/{global-directives.md,writing.md,engineering-standards.md,aaa-screen-quality-bar.md,no-secrets-in-git.md,pixel-art-pipeline.md}`, `game-studio/agents/code-reviewer.md`, `game-studio/skills/code-review/**`, `game-studio/skills/security-review/**`, `game-studio/skills/pixel-art-pipeline/**`
+- Touched: `.gitignore`, `README.md`, `THIRD_PARTY_LICENSES.md`, `doc/handoffs/mick.md`, `game-studio/rules/{global-directives.md,writing.md,engineering-standards.md,aaa-screen-quality-bar.md,no-secrets-in-git.md,pixel-art-pipeline.md}`, `game-studio/agents/code-reviewer.md`, `game-studio/skills/{architect-analysis,code-review,pixel-art-pipeline,security-review}/**`, `game-studio/skills/new-project/templates/*/architecture.md`
 - Start at: `doc/handoffs/mick.md` and `README.md`
 
 ---
-_Updated on 2026-12-13._
+_Updated on 2026-12-15._
