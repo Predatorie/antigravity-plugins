@@ -1,14 +1,16 @@
 <Project>
 
   <!-- Compiles HLSL .fx files under shaders/ into DesktopGL OpenGL .mgfx bytecode at build time
-       using the global dotnet-mgfxc tool (Linux uses ~/.winemonogame when present; macOS/Windows
-       invoke mgfxc directly). No .mgcb pipeline is required; runtime loads Content/shaders/*.mgfx. -->
+       using the pinned local dotnet-mgfxc tool (.config/dotnet-tools.json) or an explicit
+       GameShaderMgfxc override, with cross-platform MSBuild EnvironmentVariables for Linux Wine.
+       No .mgcb pipeline is required; runtime loads Content/shaders/*.mgfx directly via Effect. -->
   <PropertyGroup>
     <GameShaderSourceRoot Condition="'$(GameShaderSourceRoot)' == ''">$(MSBuildProjectDirectory)\..\..\shaders</GameShaderSourceRoot>
     <GameShaderOutputFolder Condition="'$(GameShaderOutputFolder)' == ''">Content\shaders</GameShaderOutputFolder>
-    <GameShaderMgfxc Condition="'$(GameShaderMgfxc)' == '' and Exists('$(HOME)/.dotnet/tools/mgfxc')">$(HOME)/.dotnet/tools/mgfxc</GameShaderMgfxc>
-    <GameShaderMgfxc Condition="'$(GameShaderMgfxc)' == ''">mgfxc</GameShaderMgfxc>
     <GameShaderWinePrefix Condition="'$(GameShaderWinePrefix)' == '' and '$(OS)' != 'Windows_NT' and Exists('$(HOME)/.winemonogame')">$(HOME)/.winemonogame</GameShaderWinePrefix>
+    <_GameShaderUnsafeShellPattern Condition="'$(_UnsafeShellPattern)' != ''">$(_UnsafeShellPattern)</_GameShaderUnsafeShellPattern>
+    <_GameShaderUnsafeShellPattern Condition="'$(_GameShaderUnsafeShellPattern)' == '' and '$(OS)' != 'Windows_NT'">[;&amp;|&lt;&gt;`$"%25\x5c&#13;&#10;]</_GameShaderUnsafeShellPattern>
+    <_GameShaderUnsafeShellPattern Condition="'$(_GameShaderUnsafeShellPattern)' == '' and '$(OS)' == 'Windows_NT'">[;&amp;|&lt;&gt;`$"%25&#13;&#10;]</_GameShaderUnsafeShellPattern>
   </PropertyGroup>
 
   <ItemGroup>
@@ -17,9 +19,10 @@
 
   <Target Name="CompileGameShaders"
           BeforeTargets="AssignTargetPaths"
-          DependsOnTargets="_CompileGameShadersCore"
+          DependsOnTargets="_RestoreGameShaderTool;_CompileGameShadersCore"
           Condition="'$(DesignTimeBuild)' != 'true' and '@(GameShaderSource)' != ''">
     <ItemGroup>
+      <_CompiledGameShader Include="@(GameShaderSource->'$(IntermediateOutputPath)shaders\%(Filename).mgfx')" />
       <Content Include="@(_CompiledGameShader)"
                Link="$(GameShaderOutputFolder)\%(_CompiledGameShader.Filename).mgfx"
                CopyToOutputDirectory="PreserveNewest" />
@@ -27,21 +30,70 @@
     </ItemGroup>
   </Target>
 
-  <Target Name="_CompileGameShadersCore"
-          Inputs="@(GameShaderSource)"
-          Outputs="@(GameShaderSource->'$(IntermediateOutputPath)shaders/%(Filename).mgfx')">
-    <MakeDir Directories="$(IntermediateOutputPath)shaders" />
+  <Target Name="_PrepareGameShaderTool"
+          Condition="'$(DesignTimeBuild)' != 'true' and '@(GameShaderSource)' != ''">
     <PropertyGroup>
-      <_ShaderWineEnvVars Condition="'$(GameShaderWinePrefix)' != ''">MGFXC_WINE_PATH=$([MSBuild]::Escape($(GameShaderWinePrefix)));WINEDEBUG=-all</_ShaderWineEnvVars>
-      <_ShaderWineEnvVars Condition="'$(GameShaderWinePrefix)' == ''"></_ShaderWineEnvVars>
+      <_ShaderDotnet>$(DOTNET_HOST_PATH)</_ShaderDotnet>
+      <_ShaderDotnet Condition="'$(_ShaderDotnet)' == ''">dotnet</_ShaderDotnet>
+      <_ShaderRepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..').TrimEnd('\').TrimEnd('/'))</_ShaderRepoRoot>
+      <_ShaderLocalManifest>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\.config\dotnet-tools.json').TrimEnd('\').TrimEnd('/'))</_ShaderLocalManifest>
+      <_ShaderOutDirFull>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)shaders').TrimEnd('\').TrimEnd('/'))</_ShaderOutDirFull>
+      <_ShaderUseExplicit Condition="'$(GameShaderMgfxc)' != ''">true</_ShaderUseExplicit>
+      <_ShaderUseLocalTool Condition="'$(_ShaderUseExplicit)' != 'true' and Exists('$(_ShaderLocalManifest)')">true</_ShaderUseLocalTool>
+      <_ShaderWorkDir Condition="'$(_ShaderUseLocalTool)' == 'true'">$(_ShaderRepoRoot)</_ShaderWorkDir>
+      <_ShaderWorkDir Condition="'$(_ShaderWorkDir)' == ''">$(MSBuildProjectDirectory)</_ShaderWorkDir>
+      <_ShaderFallbackGlobal Condition="'$(_ShaderUseExplicit)' != 'true' and '$(_ShaderUseLocalTool)' != 'true' and '$(OS)' == 'Windows_NT' and Exists('$(USERPROFILE)\.dotnet\tools\mgfxc.exe')">$(USERPROFILE)\.dotnet\tools\mgfxc.exe</_ShaderFallbackGlobal>
+      <_ShaderFallbackGlobal Condition="'$(_ShaderUseExplicit)' != 'true' and '$(_ShaderUseLocalTool)' != 'true' and '$(_ShaderFallbackGlobal)' == '' and Exists('$(HOME)/.dotnet/tools/mgfxc')">$(HOME)/.dotnet/tools/mgfxc</_ShaderFallbackGlobal>
+      <_ShaderFallbackGlobal Condition="'$(_ShaderUseExplicit)' != 'true' and '$(_ShaderUseLocalTool)' != 'true' and '$(_ShaderFallbackGlobal)' == ''">mgfxc</_ShaderFallbackGlobal>
+      <_ShaderCmd Condition="'$(_ShaderUseExplicit)' == 'true'">&quot;$(GameShaderMgfxc)&quot;</_ShaderCmd>
+      <_ShaderCmd Condition="'$(_ShaderUseLocalTool)' == 'true'">&quot;$(_ShaderDotnet)&quot; tool run mgfxc --</_ShaderCmd>
+      <_ShaderCmd Condition="'$(_ShaderCmd)' == ''">&quot;$(_ShaderFallbackGlobal)&quot;</_ShaderCmd>
     </PropertyGroup>
-    <Exec Command="&quot;$(GameShaderMgfxc)&quot; &quot;%(GameShaderSource.FullPath)&quot; &quot;$(IntermediateOutputPath)shaders/%(GameShaderSource.Filename).mgfx&quot; /Profile:OpenGL"
-          EnvironmentVariables="$(_ShaderWineEnvVars)"
+    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($(_ShaderDotnet), '$(_GameShaderUnsafeShellPattern)'))"
+           Text="DOTNET_HOST_PATH contains disallowed shell metacharacters." />
+    <Error Condition="'$(GameShaderMgfxc)' != '' and $([System.Text.RegularExpressions.Regex]::IsMatch($(GameShaderMgfxc), '$(_GameShaderUnsafeShellPattern)'))"
+           Text="GameShaderMgfxc contains disallowed shell metacharacters: $(GameShaderMgfxc)" />
+    <Error Condition="'$(_ShaderUseLocalTool)' == 'true' and $([System.Text.RegularExpressions.Regex]::IsMatch($(_ShaderLocalManifest), '$(_GameShaderUnsafeShellPattern)'))"
+           Text="Local tool manifest path contains disallowed shell metacharacters: $(_ShaderLocalManifest)" />
+    <Error Condition="'$(_ShaderFallbackGlobal)' != '' and $([System.Text.RegularExpressions.Regex]::IsMatch($(_ShaderFallbackGlobal), '$(_GameShaderUnsafeShellPattern)'))"
+           Text="Fallback mgfxc path contains disallowed shell metacharacters: $(_ShaderFallbackGlobal)" />
+    <Error Condition="'$(GameShaderWinePrefix)' != '' and $([System.Text.RegularExpressions.Regex]::IsMatch($(GameShaderWinePrefix), '$(_GameShaderUnsafeShellPattern)'))"
+           Text="GameShaderWinePrefix contains disallowed shell metacharacters: $(GameShaderWinePrefix)" />
+    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($(_ShaderOutDirFull), '$(_GameShaderUnsafeShellPattern)'))"
+           Text="Shader output path contains disallowed shell metacharacters: $(_ShaderOutDirFull)" />
+    <MakeDir Directories="$(_ShaderOutDirFull)" />
+  </Target>
+
+  <Target Name="_RestoreGameShaderTool"
+          DependsOnTargets="_PrepareGameShaderTool"
+          Condition="'$(DesignTimeBuild)' != 'true' and '@(GameShaderSource)' != ''">
+    <Exec Condition="'$(_ShaderUseLocalTool)' == 'true'"
+          Command="&quot;$(_ShaderDotnet)&quot; tool restore --tool-manifest &quot;$(_ShaderLocalManifest)&quot; --verbosity quiet"
+          WorkingDirectory="$(_ShaderWorkDir)"
+          StandardOutputImportance="low" />
+  </Target>
+
+  <Target Name="_CompileGameShadersCore"
+          DependsOnTargets="_PrepareGameShaderTool"
+          Inputs="%(GameShaderSource.FullPath)"
+          Outputs="$(IntermediateOutputPath)shaders\%(GameShaderSource.Filename).mgfx">
+    <PropertyGroup>
+      <_ShaderSourceFull>%(GameShaderSource.FullPath)</_ShaderSourceFull>
+      <_ShaderSourceFilename>%(GameShaderSource.Filename)</_ShaderSourceFilename>
+    </PropertyGroup>
+    <Error Condition="$([System.Text.RegularExpressions.Regex]::IsMatch($(_ShaderSourceFull), '$(_GameShaderUnsafeShellPattern)'))"
+           Text="Shader source path contains disallowed shell metacharacters: $(_ShaderSourceFull)" />
+    <Exec Condition="'$(GameShaderWinePrefix)' != ''"
+          Command="$(_ShaderCmd) &quot;$(_ShaderSourceFull)&quot; &quot;$(_ShaderOutDirFull)/$(_ShaderSourceFilename).mgfx&quot; /Profile:OpenGL"
+          WorkingDirectory="$(_ShaderWorkDir)"
+          EnvironmentVariables="MGFXC_WINE_PATH=$([MSBuild]::Escape($(GameShaderWinePrefix)));WINEDEBUG=-all"
           IgnoreStandardErrorWarningFormat="true"
           StandardErrorImportance="low" />
-    <ItemGroup>
-      <_CompiledGameShader Include="$(IntermediateOutputPath)shaders/%(GameShaderSource.Filename).mgfx" />
-    </ItemGroup>
+    <Exec Condition="'$(GameShaderWinePrefix)' == ''"
+          Command="$(_ShaderCmd) &quot;$(_ShaderSourceFull)&quot; &quot;$(_ShaderOutDirFull)/$(_ShaderSourceFilename).mgfx&quot; /Profile:OpenGL"
+          WorkingDirectory="$(_ShaderWorkDir)"
+          IgnoreStandardErrorWarningFormat="true"
+          StandardErrorImportance="low" />
   </Target>
 
 </Project>
