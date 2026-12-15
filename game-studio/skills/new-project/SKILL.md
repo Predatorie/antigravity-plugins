@@ -1,14 +1,14 @@
 ---
 name: new-project
 disable-model-invocation: true
-description: Writes the standard doc set for a new game project - a root AGENTS.md pointer index plus doc/ (or an existing docs/) with spec.md, architecture.md, theme.md, art-bible.md, copyright_ip.md, localization.md, named-values.md, error-handling.md, testing.md, logging.md, audio.md, ai-assets.md, resources.md, notebook-brief.md and flow-brief.md. Asks for the tech stack, runs /spec-interview into spec.md, writes the other docs from bundled templates, skipping files that exist, then offers the design stages one by one - theme pass, style anchor (Nano Banana), design framework, combat balance, first screen spec, localization plan (/localize plan), and the engine stage (/game-audio new or /redot-steam new). Does not create the engine project. The user commits.
+description: Writes the standard doc set for a new game project - a root AGENTS.md pointer index plus doc/ (or an existing docs/) with spec.md, architecture.md, theme.md, art-bible.md, copyright_ip.md, localization.md, named-values.md, error-handling.md, testing.md, logging.md, audio.md, ai-assets.md, resources.md, notebook-brief.md and flow-brief.md. Asks for the tech stack and target platforms, runs /spec-interview into spec.md, writes the other docs from bundled templates, skipping files that exist, then offers the design stages one by one - theme pass, style anchor (Nano Banana), design framework, combat balance, first screen spec, localization plan (/localize plan), and the engine stage (/game-audio new or /redot-steam new). Does not create the engine project. The user commits.
 argument-hint: <project-name>
 ---
 
 # new-project
 
 You are setting up the doc set for a new game project in the current directory. The
-user passes the project name; you ask for the tech stack. You run `/spec-interview`
+user passes the project name; you ask for the tech stack and target platforms. You run `/spec-interview`
 to write the spec, then write the other docs from the templates bundled with this
 skill, and a root `AGENTS.md` that points to each doc. Then you offer the design
 stages, each of which is another skill (or Antigravity's built-in `image-generator`
@@ -44,7 +44,12 @@ base directory, which the harness gives when it loads the skill.
    When the user types a listed engine in Other (`Unreal`, `Godot`), map it to its row
    and ask only the follow-up that row still needs. When the user types another engine,
    say that this skill has templates only for these five stacks, and stop.
-3. **Doc folder `<docroot>`.** Use `docs/` when it exists and `doc/` does not. Otherwise
+3. **Target platforms.** Ask with `AskUserQuestion`, header `Platforms`, with recommended
+   default first: `(Recommended) Windows and Linux`, `Windows, Linux, and macOS`, or
+   `Windows only`. Strip any `(Recommended) ` prefix and save the plain platform list
+   (for example `Windows and Linux`) as `{{PLATFORMS}}` so templates and build rules do
+   not generate unused OS packaging scripts, entitlements, or native-library paths.
+4. **Doc folder `<docroot>`.** Use `docs/` when it exists and `doc/` does not. Otherwise
    use `doc/`.
 
 ## 2. Write the spec
@@ -55,7 +60,7 @@ move it to `<docroot>/spec.md` and record it as moved.
 
 Otherwise invoke `/spec-interview` with this brief as its args:
 
-> *<name>, a <stack> game. Write the spec to <docroot>/spec.md. For the Design direction
+> *<name>, a <stack> game targeting <platforms>. Write the spec to <docroot>/spec.md. For the Design direction
 > section, point to <docroot>/theme.md, which owns the theme, and do not repeat it.*
 
 `/spec-interview` ends with "Stop". In this skill, that stop ends only the interview:
@@ -71,7 +76,7 @@ For each file in `templates/common/` and then `templates/<stack folder>/`:
 1. Make the target path `<docroot>/<file name>`.
 2. When the target exists, do not read or change it. Record it as skipped.
 3. Otherwise read the template, replace every `{{PROJECT}}`, `{{PROJECT_ID}}`,
-   `{{STACK}}` and `{{DOCROOT}}`, and write the target.
+   `{{STACK}}`, `{{PLATFORMS}}`, and `{{DOCROOT}}`, and write the target.
 
 Then do the same for `templates/AGENTS.md`, with the target `./AGENTS.md`. When
 `AGENTS.md` exists, do not change it. Render the template's `## Pointers` section
@@ -90,7 +95,7 @@ every rule of a stage is in that stage's own skill. Offer the stages in this ord
 | Stage | Skill | Offer when | Writes | Brief (the skill's args) |
 | --- | --- | --- | --- | --- |
 | Theme pass | `/aaa-game-director` | `spec.md` exists | `<docroot>/theme.md` | *design - The theme only: fill `<docroot>/theme.md` for <name> from `<docroot>/spec.md`. The stack is <stack>.* |
-| Style anchor | `image-generator` (Nano Banana) | `theme.md` exists | `<docroot>/art/style-anchor.png` | Generate one master style-anchor concept image for `<name>` strictly matching `<docroot>/theme.md` palette, lighting, and mood, and save it to `<docroot>/art/style-anchor.png`. |
+| Style anchor | `image-generator` (Nano Banana) | `theme.md` exists | `<docroot>/art/style-anchor.png` | Generate one master style-anchor concept image for `<name>` strictly matching `<docroot>/theme.md` palette, lighting, and mood, and save it to `<docroot>/art/style-anchor.png` (keep `<docroot>/art/` documentation-only; copy any runtime backdrop such as `title_backdrop.png` into `assets/art/` inside a declared shipping root). |
 | Design framework | `/aaa-game-director` | `spec.md` exists | `<docroot>/design/<kebab-name>.md` | *design - Write the design framework for <name> from `<docroot>/spec.md`. The stack is <stack>. Section 3: the first level or play space only. Section 4: the whole game.* |
 | Combat balance | `/combat-balance` | `spec.md` exists and the game has combat (see below) | `<docroot>/design/combat-balance.md` and its sheet | *Balance the combat of <name>.* Add *The project has no code yet.* when the engine project does not exist. |
 | First screen | `/aaa-game-director` | `spec.md` exists | One file in `<docroot>/design/` | *design - Write a screen spec for the <screen> of <name>. The stack is <stack>.* |

@@ -1,12 +1,12 @@
 # Handoff - mick - 2026-12-15
-Sync the new `game-studio` engineering standards, AAA coach-mark rule, `/code-review`, `/security-review` (with every-10th-PR `security-cadence.sh`), `/be-ambitious`, automated `/localize` workflow, `code-reviewer` subagent, and `pixel-art-pipeline` across macOS, Windows, and Linux.
+Sync the updated `game-studio` workflow across **macOS**, **Windows**, and **Linux**, including the Steam/Demo build isolation and MSBuild hardening lessons, `/new-project` platform prompt and starter template upgrades, 90-degree side-profile PixMiniMax walk rules, `/architect-analysis`, `/code-review`, `/security-review`, and `/be-ambitious`.
 
 ## Resume here
 **Next step (AGENT ACTION ON MAC / WINDOWS FIRST):**
-1. Check `~/.gemini/config/synced-plugins` (macOS/Linux) or `%USERPROFILE%\.gemini\config\synced-plugins` (Windows). If missing, clone and run `setup.sh` / `setup.ps1`; if present, run `git pull` + `setup.sh` / `setup.ps1`.
-2. Remove any legacy machine-local duplicates (`aaa-screen-quality-bar.md`, `no-secrets-in-git.md`, `engineering-standards.md`, `pixel-art-asset-workflow.md`, local `code-review`/`security-review`/`code-reviewer`) so `synced-plugins/game-studio/` is the single owner.
-3. Verify `security-cadence.sh` syntax and read-only `--check` on your platform (macOS stock `/bin/bash`, Windows Git Bash `C:\Program Files\Git\bin\bash.exe`).
-4. If not already done on this machine, verify `pixel-art-pipeline` prerequisites (`pillow`, `numpy`, `dotnet-mgfxc`) and wire local `redot-mcp` (see `README.md`).
+1. Pull `~/.gemini/config/synced-plugins` (macOS/Linux) or `%USERPROFILE%\.gemini\config\synced-plugins` (Windows) and re-run `setup.sh` / `setup.ps1` (or clone if fresh).
+2. Remove any legacy machine-local duplicates (`aaa-screen-quality-bar.md`, `no-secrets-in-git.md`, `engineering-standards.md`, `pixel-art-asset-workflow.md`, `game-build-isolation.md`, local `code-review`/`security-review`/`code-reviewer`) so `synced-plugins/game-studio/` is the single owner.
+3. Run the verification block below (`test-security-cadence.sh`, `security-cadence.sh --check`, `pixel-art-pipeline` selftests, `check_citations.py --selftest`, and `dotnet test` on the `game-audio` template harness).
+4. In existing MonoGame repos on Mac/Windows, verify `.config/dotnet-tools.json` (`dotnet tool restore`) and `packages.lock.json` (`dotnet build -p:RestoreLockedMode=true`) when pulling recent `SendInTheClowns` changes. Note that `SendInTheClowns` is now **Windows and Linux only** (`macOS` dropped), and `/new-project` now asks for target platforms with **Windows and Linux** as the recommended default.
 
 ### macOS (Terminal, stock bash 3.2)
 ```bash
@@ -19,6 +19,7 @@ rm -rf ~/.gemini/config/rules/pixel-art-asset-workflow.md \
        ~/.gemini/config/rules/engineering-standards.md \
        ~/.gemini/config/rules/aaa-screen-quality-bar.md \
        ~/.gemini/config/rules/no-secrets-in-git.md \
+       ~/.gemini/config/rules/game-build-isolation.md \
        ~/.gemini/config/skills/code-review \
        ~/.gemini/config/skills/security-review \
        ~/.gemini/config/agents/code-reviewer \
@@ -32,13 +33,17 @@ chmod +x ~/.gemini/config/synced-plugins/game-studio/skills/security-review/scri
 (cd ~/.gemini/config/synced-plugins && /bin/bash game-studio/skills/security-review/scripts/security-cadence.sh --check)
 # Expect: OK: ... or DUE: ... (exit 0)
 
-# 4. Verify pixel-art-pipeline character IK/gait scripts and prerequisites
+# 4. Verify pixel-art-pipeline scripts, citation checker, and hardened game-audio template harness
 python3 -m pip install --upgrade pillow numpy
-for s in build_mannequin_library.py extract_nb3_strip.py stabilize_strip.py assemble_sheet.py process_character_strip.py generate_normals.py; do
+for s in snap_palette.py ldtk_surface_plan.py generate_normals.py validate_normals.py make_prop_strip_canvas.py slice_sprites.py build_mannequin_library.py extract_nb3_strip.py stabilize_strip.py assemble_sheet.py process_character_strip.py; do
   python3 ~/.gemini/config/synced-plugins/game-studio/skills/pixel-art-pipeline/scripts/$s --selftest
 done
 python3 ~/.gemini/config/synced-plugins/game-studio/skills/architect-analysis/scripts/check_citations.py --selftest
-dotnet tool install -g dotnet-mgfxc || dotnet tool update -g dotnet-mgfxc
+TMP_AUDIO=$(mktemp -d)
+cp -r ~/.gemini/config/synced-plugins/game-studio/skills/game-audio/templates/. "$TMP_AUDIO/"
+dotnet restore "$TMP_AUDIO/tests/Tests/Tests.csproj" --source https://api.nuget.org/v3/index.json
+dotnet test "$TMP_AUDIO/tests/Tests/Tests.csproj" --no-restore
+rm -rf "$TMP_AUDIO"
 ```
 
 ### Windows (PowerShell)
@@ -55,6 +60,7 @@ Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
   "$env:USERPROFILE\.gemini\config\rules\engineering-standards.md", `
   "$env:USERPROFILE\.gemini\config\rules\aaa-screen-quality-bar.md", `
   "$env:USERPROFILE\.gemini\config\rules\no-secrets-in-git.md", `
+  "$env:USERPROFILE\.gemini\config\rules\game-build-isolation.md", `
   "$env:USERPROFILE\.gemini\config\skills\code-review", `
   "$env:USERPROFILE\.gemini\config\skills\security-review", `
   "$env:USERPROFILE\.gemini\config\agents\code-reviewer", `
@@ -70,46 +76,53 @@ Push-Location "$env:USERPROFILE\.gemini\config\synced-plugins"
 Pop-Location
 # Expect: OK: ... or DUE: ... (exit 0)
 
-# 4. Verify pixel-art-pipeline character IK/gait scripts and prerequisites
+# 4. Verify pixel-art-pipeline scripts, citation checker, and hardened game-audio template harness
 python -m pip install --upgrade pillow numpy
 $PixelScripts = "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\pixel-art-pipeline\scripts"
-foreach ($s in "build_mannequin_library.py","extract_nb3_strip.py","stabilize_strip.py","assemble_sheet.py","process_character_strip.py","generate_normals.py") {
+foreach ($s in "snap_palette.py","ldtk_surface_plan.py","generate_normals.py","validate_normals.py","make_prop_strip_canvas.py","slice_sprites.py","build_mannequin_library.py","extract_nb3_strip.py","stabilize_strip.py","assemble_sheet.py","process_character_strip.py") {
   python "$PixelScripts\$s" --selftest
 }
 python "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\architect-analysis\scripts\check_citations.py" --selftest
-dotnet tool update -g dotnet-mgfxc
+$TmpAudio = Join-Path ([System.IO.Path]::GetTempPath()) ("game-audio-harness-" + [Guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Force -Path $TmpAudio | Out-Null
+Copy-Item -Recurse "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\game-audio\templates\*" $TmpAudio
+dotnet restore "$TmpAudio\tests\Tests\Tests.csproj" --source https://api.nuget.org/v3/index.json
+dotnet test "$TmpAudio\tests\Tests\Tests.csproj" --no-restore
+Remove-Item -Recurse -Force $TmpAudio
 ```
 
 ### Verify in a Fresh Antigravity Session (All Platforms)
 Confirm:
-- `engineering-standards.md`, `aaa-screen-quality-bar.md` (with Rule 9 Coach Marks), and `no-secrets-in-git.md` load from `synced-plugins/game-studio/rules/` with no local duplicates.
-- `/code-review`, `/security-review`, `/architect-analysis`, and `/be-ambitious` appear in the `/` skill menu.
+- `engineering-standards.md`, `game-build-isolation.md`, `pixel-art-pipeline.md`, `aaa-screen-quality-bar.md`, and `no-secrets-in-git.md` load from `synced-plugins/game-studio/rules/` with no local duplicates.
+- `/new-project`, `/code-review`, `/security-review`, `/architect-analysis`, `/pixel-art-pipeline`, and `/be-ambitious` appear in the `/` skill menu.
 - `code-reviewer` appears in available subagents.
 
 ## What I did this session
-- Migrated `/architect-analysis` into pure-Antigravity `game-studio/skills/architect-analysis/` (`SKILL.md` adapted for `AGENTS.md` + `invoke_subagent` + `ask_question`, `stack-dotnet.md`, `stack-godot.md`, and cross-platform `scripts/check_citations.py` with built-in `--selftest` covering all contract and citation edge cases) and added pointers in `new-project` `architecture.md` templates (`monogame`, `godot-csharp`, `godot-gdscript`, `unreal`) and `README.md`.
-- Added automatic asset routing and `/pixel-art-pipeline pixellab` fallback -> Studio Finish workflow in `game-studio/rules/pixel-art-pipeline.md` and `game-studio/skills/pixel-art-pipeline/SKILL.md` so non-humanoids (e.g., horses/quadrupeds), side-scrollers, and bespoke combat cycles automatically route to PixelLab `animate_image_pixminimax` and finish through `snap_palette.py` + Aseprite 1-px outline + `generate_normals.py`/`validate_normals.py`.
-- Added `/pixel-art-pipeline character` mode (clean-room lean integration of `nb3-pixel-character-craft` CC0/MIT 2-Bone IK mannequins, sub-pixel grid extraction, Gait Physics QC, auto-mirrored multi-direction assembly, and `process_character_strip.py` chained into `snap_palette.py` + per-row Aseprite 1-px outline + multi-row `generate_normals.py`/`validate_normals.py`; updated `SKILL.md`, `rules/pixel-art-pipeline.md`, `references/character-prompts.md`, `THIRD_PARTY_LICENSES.md`, and `README.md`).
-- Added standalone `/be-ambitious` skill (`game-studio/skills/be-ambitious/SKILL.md` + MIT `LICENSE`) and updated `THIRD_PARTY_LICENSES.md` and `README.md` (2026-12-13).
-- Added pure-Antigravity synced rules to `game-studio/rules/`:
-  - `engineering-standards.md` (Architecture & Design, Unit & UI Test Coverage, Localization, Exception & Error Handling, No AI Tells in UI, Fresh-Agent Code Review gate, Security-by-Default & Every-10th-PR `/security-review`).
-  - `aaa-screen-quality-bar.md` (moved from local `~/.gemini/config/rules/` and added Rule 9: Contextual Coach Marks for First-Time Players, settings-toggleable and game-themed).
-  - `no-secrets-in-git.md` (moved from local `~/.gemini/config/rules/`).
-- Aligned `game-studio/rules/global-directives.md` and `game-studio/rules/writing.md` so `/humanize` applies strictly to in-game player-facing text in game projects (skipping PR descriptions/comments and non-in-game docs) and PR creation/updates require fresh-agent `/code-review`.
-- Added pure-Antigravity `game-studio/agents/code-reviewer.md`, `game-studio/skills/code-review/` (`SKILL.md` + `references/review-rules.md`), and `game-studio/skills/security-review/` (`SKILL.md` + `scripts/security-cadence.sh` storing markers strictly in `<git-common-dir>/agy-review/security/` with zero Claude/Codex coupling).
-- Added `__pycache__/` and `*.pyc` to `.gitignore`, removed legacy local duplicates on Linux, committed `test-security-cadence.sh`, and verified 14/14 regression tests plus fresh-agent `/code-review`.
+- **Steam & Release Build Isolation Hardening (existing and new projects):**
+  - Updated `game-studio/rules/game-build-isolation.md` with compile-time `#if !DEMO` / `#if DEBUG` gating + `PEReader` IL/metadata checks, lowercase `-p:ShipVariant=demo` consistency, variant-isolated helper tool `ProjectReference`s, MSBuild `<Exec>` shell-metacharacter validation, `audio.gapk` SHA-256 manifest verification, HKDF-SHA256 save vs data-manifest key separation, and the rule never to push Steam depots without explicit user approval.
+  - Updated `game-studio/rules/engineering-standards.md` with symlink/`ReparsePoint` rejection (including dangling symlinks and parent directories), single-open bounded readers, HKDF domain separation, MSBuild `<Exec>` guards, silent audio startup fallback, tamper-locked profile reset UI, invariant-culture log formatting, and path redaction in thrown exceptions.
+  - Hardened `game-studio/skills/game-audio/templates/build/GameAudio.targets` and `tests/Tests/Tests.csproj` (stripping `ShipVariant` + publish properties from `PackAudio` references and validating paths before `<Exec>`).
+  - Hardened `game-studio/skills/pixel-art-pipeline/templates/monogame/build/GameShaders.targets` to use repo-local `.config/dotnet-tools.json` (`dotnet tool restore` + `dotnet tool run mgfxc --`), cross-platform `<Exec EnvironmentVariables="...">`, and shell-metacharacter guards.
+- **`/new-project` Skill & Starter Template Upgrades (new projects):**
+  - Updated `game-studio/skills/new-project/SKILL.md` to ask for **Target platforms** (`(Recommended) Windows and Linux`, `Windows, Linux, and macOS`, or `Windows only` -> `{{PLATFORMS}}`) and to keep `<docroot>/art/style-anchor.png` docs-only while placing runtime copies under `assets/art/`.
+  - Updated `game-studio/skills/new-project/templates/*/architecture.md` across all 5 stacks with `{{PLATFORMS}}`, and expanded `monogame/architecture.md` with `Directory.Build.props` + `packages.lock.json` + `<RollForward>Minor</RollForward>`, `.config/dotnet-tools.json`, `tools/requirements-dev.txt`, acyclic `Core` DAG, zero `Process.Start` / direct env reads in `Core`, and early monolith splitting.
+  - Updated `game-studio/skills/new-project/templates/common/error-handling.md` and `logging.md` with symlink containment, bounded file readers, silent audio startup degradation, tamper-locked profile reset UI, invariant-culture log formatting, and exception path redaction.
+- **90-Degree Side-Profile Pixel-Art Walk Pipeline:**
+  - Updated `game-studio/rules/pixel-art-pipeline.md` and `game-studio/skills/pixel-art-pipeline/SKILL.md` to route true 90-degree side-profile walks/gallops (side-view humanoids, cavalry, mounts) through `90-degree mid-stride F0` -> 2-seed pinned-loop PixelLab `animate_image_pixminimax` -> multi-seed `0..N-1` vs `1..N` gait curation -> Studio Finish chain (while keeping top-down non-humanoids perspective-matched and one-shot attacks unpinned), and pinned `dotnet-mgfxc` to repo-local `.config/dotnet-tools.json`.
+- **Previous 2026-12-15 / 2026-12-13 syncs still covered by the same verification block:** `/architect-analysis` + `check_citations.py`, `/pixel-art-pipeline character` (2-Bone IK + Gait QC), `/be-ambitious`, `/code-review`, `/security-review` (`security-cadence.sh`), and `aaa-screen-quality-bar.md` Rule 9 (Coach Marks).
 
 ## Open threads
-- **macOS & Windows:** Pull `synced-plugins`, remove stale local duplicates (`engineering-standards.md`, `aaa-screen-quality-bar.md`, `no-secrets-in-git.md`, `pixel-art-asset-workflow.md`, and local `code-review` / `security-review` / `code-reviewer` / `code-reviewer.md`), and run the `test-security-cadence.sh` verification block above.
-- **macOS & Windows:** If not yet done, install `pillow`, `numpy`, and `dotnet-mgfxc`, and wire local `redot-mcp` (see `README.md`).
+- **macOS & Windows:** Pull `synced-plugins`, remove stale local rule/skill/agent duplicates, and run the platform verification block above.
+- **macOS & Windows:** For projects using MonoGame HLSL shaders, prefer repo-local `.config/dotnet-tools.json` (`dotnet tool restore`) over machine-global `dotnet-mgfxc`.
+- **macOS & Windows:** Wire local `redot-mcp` if working on Redot projects (see `README.md`).
 
 ## Decisions & rationale
 - **Pure Antigravity, zero symlinks, zero Claude/Codex coupling:** All rules, skills, scripts, and subagents live directly in `synced-plugins/game-studio/` and store security cadence markers solely under `<git-common-dir>/agy-review/security/`.
-- **Single owner per rule:** `named-values.md` and `code-comments.md` already exist as glob rules in `game-studio/rules/`; `engineering-standards.md` cross-references them instead of duplicating them, and local copies of `aaa-screen-quality-bar.md` and `no-secrets-in-git.md` are retired in favor of the synced versions.
-- **PowerShell `~` safety:** Documented explicit `$env:USERPROFILE` invocation for `C:\Program Files\Git\bin\bash.exe` on Windows because PowerShell does not expand `~` for external executables.
+- **Platform selection upfront in `/new-project`:** Asking target platforms (defaulting to Windows and Linux) keeps macOS optional without forcing dead macOS scripts, entitlements, or dylib paths into Windows+Linux projects.
+- **Single owner per rule:** `game-build-isolation.md`, `engineering-standards.md`, and `pixel-art-pipeline.md` hold the studio defaults so both existing and newly scaffolded projects inherit them automatically on `git pull`.
 
 ## Files & pointers
-- Touched: `.gitignore`, `README.md`, `THIRD_PARTY_LICENSES.md`, `doc/handoffs/mick.md`, `game-studio/rules/{global-directives.md,writing.md,engineering-standards.md,aaa-screen-quality-bar.md,no-secrets-in-git.md,pixel-art-pipeline.md}`, `game-studio/agents/code-reviewer.md`, `game-studio/skills/{architect-analysis,code-review,pixel-art-pipeline,security-review}/**`, `game-studio/skills/new-project/templates/*/architecture.md`
+- Touched in this update: `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/{game-build-isolation.md,engineering-standards.md,pixel-art-pipeline.md}`, `game-studio/skills/game-audio/templates/{build/GameAudio.targets,tests/Tests/Tests.csproj}`, `game-studio/skills/new-project/{SKILL.md,templates/*/architecture.md,templates/common/error-handling.md,templates/common/logging.md}`, `game-studio/skills/pixel-art-pipeline/{SKILL.md,templates/monogame/build/GameShaders.targets}`
 - Start at: `doc/handoffs/mick.md` and `README.md`
 
 ---

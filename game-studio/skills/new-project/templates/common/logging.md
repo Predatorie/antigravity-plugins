@@ -12,16 +12,20 @@ Each one has its own output, so a balance run does not bury a crash.
 | Info | Start-up, shutdown, scene changes, save and load | Yes |
 | Debug | Detail for one system while you work on it | No |
 
-- Use one logger API in all code. Do not write to the console directly.
-- Each line has a timestamp, level, system name and message.
-- Log a repeated failure once, with a count, not once per frame.
+- Use one logger API in all code. Do not write to the console directly outside the
+  process entry point.
+- Each line has a timestamp, level, system name and message. Format numbers and dates in
+  log messages with invariant culture so locale separators never distort diagnostics.
+- Log a repeated failure once, with a count or dedupe key, not once per frame.
 - Do not log in the frame loop at Info or above.
 
 ## Files
 
 - Write logs to the platform's user data folder for the game, not the install folder.
+  Reject symlinks (`ReparsePoint`) before opening, rotating, or pruning log files.
 - Keep the last 5 session logs; delete older ones at start-up.
-- Do not log personal data: no account names, emails or full user paths.
+- Do not emit personal data: redact account names, emails, and full user paths in both
+  log entries and thrown exception messages.
 
 ## Crash reports
 

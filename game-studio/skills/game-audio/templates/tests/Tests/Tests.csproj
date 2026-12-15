@@ -15,7 +15,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Core\Core.csproj" />
     <ProjectReference Include="..\..\src\Game\Game.csproj" />
-    <ProjectReference Include="..\..\tools\PackAudio\PackAudio.csproj" />
+    <ProjectReference Include="..\..\tools\PackAudio\PackAudio.csproj" GlobalPropertiesToRemove="ShipVariant;ShipIntermediateRoot;ShipDataDir;GameAudioContentRoot" />
   </ItemGroup>
 
   <ItemGroup>

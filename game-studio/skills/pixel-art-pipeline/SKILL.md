@@ -33,9 +33,9 @@ docs/art/style-anchor.png  (one style key on every image call)
          |         -> Nano Banana 3 -> extract_nb3_strip.py -> assemble_sheet.py (Gait QC)
          |         -> process_character_strip.py (palette snap + Aseprite 1-px outline)
          |                                                                 |
-         +--> [Non-Humanoid / Quadruped / Custom Motion] (Auto PixelLab Fallback)
-         |         -> NB3 ref1 -> PixelLab animate_image_pixminimax
-         |         -> snap_palette.py + Aseprite 1-px outline              |
+         +--> [Side-Profile Walk / Non-Humanoid / Custom Motion] (Auto PixelLab PixMiniMax)
+         |         -> NB3 F0/ref1 -> PixelLab animate_image_pixminimax (2-seed pinned loop for walks)
+         |         -> curate slice -> snap_palette.py + Aseprite 1-px outline |
          |                                                                 |
          +--> [Prop / Vehicle / VFX] -> make_prop_strip_canvas.py -> Nano Banana -> process_prop_strip.py
                                                                            |
@@ -55,7 +55,7 @@ Pick the route automatically from the requested asset type without asking the us
 | Arenas, maps, level backdrops | `/pixel-art-pipeline arena` | LDtk `1:1` plate + Nano Banana 3 | `snap_palette.py` + `generate_normals.py --refine-ai` + `validate_normals.py` |
 | Humanoid characters (`topdown4`/`iso8` idle, walk, run at `32`–`128 px`) | `/pixel-art-pipeline character` | 2-Bone IK mannequin cards + Nano Banana 3 | `process_character_strip.py` (extract, Gait QC, auto-mirror, palette snap, Aseprite 1-px outline, normals) |
 | Props, vehicles, wheeled objects, VFX | `/pixel-art-pipeline strip` | `#FF00FF` strip canvas + Nano Banana 3 | `process_prop_strip.py` (slice, palette snap, Aseprite 1-px outline, normals) |
-| Quadrupeds (e.g., horses), non-humanoid creatures, side-scrollers, custom combat/attack motions | `/pixel-art-pipeline pixellab` | NB3 `ref1` + PixelLab `animate_image_pixminimax` | Stitch horizontal strip -> `snap_palette.py --keep-size` + Aseprite 1-px outline + `generate_normals.py` + `validate_normals.py` |
+| True 90-degree side-profile walks/gallops (side-view humanoids, cavalry, mounts), quadrupeds, non-humanoid creatures, custom combat/attack motions | `/pixel-art-pipeline pixellab` | NB3 `F0`/`ref1` (90-deg mid-stride for side walks) + PixelLab `animate_image_pixminimax` (2-seed pinned loop for walks; unpinned for one-shot attacks) | Curate winning `0..N-1` vs `1..N` slice -> `snap_palette.py --keep-size` + Aseprite 1-px outline + `generate_normals.py` + `validate_normals.py` |
 
 ## Copy Map (`/pixel-art-pipeline new`)
 
@@ -84,9 +84,9 @@ Copy the scripts into `tools/` (any engine) and, for MonoGame projects, copy the
 
 ### Prerequisites (Any Machine)
 
-- Python 3.10+ with `pillow` and `numpy` (`pip install pillow numpy`).
+- Python 3.10+ with `pillow` and `numpy` pinned in `tools/requirements-dev.txt` (`pip install -r tools/requirements-dev.txt`).
 - Optional Aseprite CLI on `PATH` or via `ASEPRITE=/path/to/aseprite` (standard macOS/Windows/Steam paths are auto-detected).
-- For MonoGame HLSL compilation without `.mgcb`: `dotnet tool install -g dotnet-mgfxc` (on Linux, also configure `~/.winemonogame`).
+- For MonoGame HLSL compilation without `.mgcb`: pin `dotnet-mgfxc` in repo-local `.config/dotnet-tools.json` (`dotnet new tool-manifest && dotnet tool install dotnet-mgfxc`); `build/GameShaders.targets` runs `dotnet tool restore` + `dotnet tool run mgfxc --` with cross-platform `EnvironmentVariables` (on Linux, also configure `~/.winemonogame`).
 
 ## Modes
 
@@ -108,7 +108,7 @@ Copy the scripts into `tools/` (any engine) and, for MonoGame projects, copy the
 
 ### `/pixel-art-pipeline character` (2-Bone IK Mannequins + NB3 + Gait Physics QC)
 
-Use this as the default path for humanoid `topdown4` and `iso8` idle, walk, and run animations (`32x32` `chibi_32`, `48x48` `cozy_48`, `64x64` `studio_64`, `128x128` `heroic_128`). Read [references/character-prompts.md](./references/character-prompts.md) for the exact resolution-aware face budgets, `BACK VIEW ONLY` rules, and long-robe slit prompts. (Keep PixelLab `animate_image_pixminimax` as a fallback for non-humanoids, side-scroller profiles, or bespoke combat attacks.)
+Use this as the default path for humanoid `topdown4` and `iso8` idle, walk, and run animations (`32x32` `chibi_32`, `48x48` `cozy_48`, `64x64` `studio_64`, `128x128` `heroic_128`). Read [references/character-prompts.md](./references/character-prompts.md) for the exact resolution-aware face budgets, `BACK VIEW ONLY` rules, and long-robe slit prompts. (Use `/pixel-art-pipeline pixellab` for true 90-degree side-profile walks/gallops, non-humanoids, or bespoke combat attacks.)
 
 1. **Generate the procedural CC0 4-tone 2-Bone IK mannequin cards on demand** (Bright Silver = right limbs, Deep Slate = left limbs, Mid Grey = head/waist, on `#FF00FF`):
    `python3 tools/build_mannequin_library.py --out-dir docs/art/mannequins --archetype studio_64 --perspective topdown4 --cycle walk`
@@ -126,16 +126,20 @@ Use this as the default path for humanoid `topdown4` and `iso8` idle, walk, and 
      `python3 tools/process_character_strip.py --input-dir docs/art/strips --perspective topdown4 --archetype studio_64 --prefix <char> --palette data/palettes/<act>.json --output assets/sprites/<char>_walk.png`
    - Keep `--lock-head` OFF on `studio_64` / `heroic_128` for natural living-spine motion; reserve `--lock-head` for oversized hats on `chibi_32` / `cozy_48`.
 
-### `/pixel-art-pipeline pixellab` (Automatic Fallback -> Studio Finish)
+### `/pixel-art-pipeline pixellab` (90-Degree Side-Profile & Non-Humanoid PixMiniMax -> Studio Finish)
 
-Trigger this route automatically whenever an animated asset does not fit the humanoid `topdown4`/`iso8` 2-Bone IK mannequin rig (quadrupeds such as horses, monsters, slimes, mechs, pure side-scroller profiles, or bespoke combat/attack cycles).
+Trigger this route automatically for true 90-degree side-profile walks/gallops (side-view humanoids, cavalry, mounts), quadrupeds, non-humanoid creatures, or bespoke combat/attack cycles.
 
 1. **Check PixelLab MCP availability & balance:** Call `get_balance` on the `pixellab` MCP server. If `pixellab` is disabled or has insufficient credits, stop and report the block to the user rather than generating unguided multi-frame freehand AI sheets.
-2. **Lock `ref1` on the studio style:** Generate the first-frame sprite with `image-generator` anchored to `docs/art/style-anchor.png`, downscale/snap to the target cell size (max `256x256` for `animate_image_pixminimax`), and save to `docs/art/raw/<asset>_ref1.png`.
+2. **Lock `F0` / `ref1` on the studio style:** Generate the first-frame sprite with `image-generator` anchored to `docs/art/style-anchor.png` on solid `#FF00FF`.
+   - For **looping 90-degree side-profile walks/gallops** (side-view humanoids, cavalry, mounts): pose `F0` in a strict 90-degree side profile mid-stride (or mid-gallop) with unobstructed, contrasting front/back legs (never a 3/4 front-standing pose, which causes hopping/skipping walks).
+   - For **top-down non-humanoids or bespoke attacks**: pose `ref1` in the game's matching perspective (`low top-down`, `high top-down`, or `side`).
+   - Downscale/snap to the target cell size (max `256x256` for `animate_image_pixminimax`) with crisp opaque alpha and baseline anchor, and save to `docs/art/raw/<asset>_f0.png`.
 3. **Upload & Animate via `animate_image_pixminimax`:**
-   - Call `get_upload_url`, upload `<asset>_ref1.png` to obtain `upload:<id>` (always prefer `first_frame_url="upload:<id>"` over inline `first_frame_base64`, which can truncate).
-   - Call `animate_image_pixminimax` with `first_frame_url`, `description` (motion only, e.g. `"horse trotting smoothly in a loop"`), `frame_count` (`4` for idle, `8` for walk/trot/run, multiples of `4`), `direction` (`south`/`north`/`east`/`west`/`south-east`/`south-west`/`north-east`/`north-west`), `view` (`low top-down`/`high top-down`/`side`), `no_background=true`, and optional `last_frame_url` to pin loop endpoints.
-   - Wait via `wait_for_jobs` and fetch frames with `get_image(job_id)` (returns `frame_count + 1` frames where index `0` is the unchanged input frame).
+   - Call `get_upload_url`, upload `<asset>_f0.png` to obtain `upload:<id>` (always prefer `first_frame_url="upload:<id>"` over inline `first_frame_base64`, which can truncate).
+   - Set `frame_count` (`N`: `4` for idle, `8` for walk/trot/gallop, multiples of `4`), `direction`, matching `view` (`side`, `low top-down`, or `high top-down`), `description` (motion only, e.g. `"side-profile marching walk cycle, alternating left and right legs"` or `"horse galloping smoothly in a loop"`), and `no_background=true`.
+   - For **looping walks/gallops/idles**: launch **2 distinct seeds** with `last_frame_url="upload:<id>"` pinned to `F0`, wait via `wait_for_jobs`, fetch all `N + 1` frames (`0..N`) with `get_image(job_id)`, and evaluate both `0..N-1` and `1..N` slices across both seeds (checking alternating-leg step symmetry, floor contact stability, and loop seam) to pick the cleanest winner.
+   - For **one-shot combat/attack cycles**: leave `last_frame_url` unpinned so the motion finishes in its impact or recovery pose.
    - Mirror symmetric directions horizontally cell-by-cell (`W <- E`, `NW <- NE`, `SW <- SE`) rather than paying for redundant mirror generations.
 4. **Mandatory Studio Finish Chain (matches every Nano Banana asset):**
    - Stitch the selected loop frames (`N` equal-size RGBA cells) into a horizontal strip `docs/art/strips/<asset>_<cycle>_raw.png`.

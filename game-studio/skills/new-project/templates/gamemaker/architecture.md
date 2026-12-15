@@ -1,6 +1,6 @@
 # {{PROJECT}} - Architecture
 
-{{PROJECT}} is a {{STACK}} game. This doc sets the stack, structure, patterns and build
+{{PROJECT}} is a {{STACK}} game targeting {{PLATFORMS}}. This doc sets the stack, structure, patterns and build
 rules. When the code and this doc disagree, fix one of them in the same change.
 
 ## Tech stack
