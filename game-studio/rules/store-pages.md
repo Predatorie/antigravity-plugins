@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: Apply when drafting or editing Steam store page copy or Game Jam itch.io page copy.
+description: Apply when drafting, editing, localizing, or preparing assets (copy, capsules, screenshots, trailers, trailer covers, GIFs, or localization JSON) for a Steam store page or a Game Jam itch.io page.
 ---
 
 ## Store Page Copy Goes in an HTML File
@@ -16,3 +16,22 @@ When adding or editing a Steam store page or an itch.io page (for a Game Jam pro
 - **`humanize` skill:** scan the text of the fields without the HTML tags.
 
 Report the file's full path when the copy is ready.
+
+## Steam Store Capsules & Trailer Covers
+
+- **Never obscure the title logo:** Do not place a `DEMO` ribbon, green banner, or marketing badge over any part of the game title on any capsule or trailer cover (Steam rejects assets where an overlay obscures the title). Place `DEMO` or localized demo badges in a separate corner or below the logo with clear margin.
+- **Gameplay trailer covers (`1920x1080` PNG/JPG):** Place the title logo in the upper band and any trailer label ribbon along the bottom edge so Steam's centered Play button overlay never covers the logo, faces, or copy. Check readability at `232x130` carousel thumbnail scale and `600x338` poster scale. Generate both localized covers (matching each trailer language) and a clean universal cover without a bottom text ribbon.
+
+## Localized Steam Store Screenshots (`1920x1080`)
+
+- **Frame-for-frame alignment across all languages:** Capture every store screenshot deterministically at `1920x1080` from the exact same simulation or UI frame across English and every supported language so unit positions, boss phases, cooldowns, and UI selections match identically and only the text changes.
+- **Suppress locale-gated overlays in all captures (including English):** If a capture mode suppresses English-only elements (such as unlocalized overhead banter speech bubbles) for non-English locales, suppress them for English screenshot captures too so base English does not diverge visually from localized alternates.
+- **Steamworks filename suffixes and slot-grouped staging:** Name localized alternates with Steamworks' exact language suffixes (`_spanish`, `_japanese`, `_brazilian`, `_russian`, `_schinese`, etc.) so Steam auto-detects each language on drop. Stage ready-to-upload screenshots **grouped by screenshot slot** (`by_slot/00_base_english/`, `by_slot/01_<shot>/`, `by_slot/02_<shot>/`, ...) alongside per-language folders. Grouping by slot lets the creator upload all localized alternates for one screenshot in a single drag-and-drop per slot instead of switching language folders for every file.
+- **Visual cross-check before handoff:** Build and inspect a side-by-side contact sheet comparing English and the localized sets across every slot to verify identical framing, clean CJK/Cyrillic/Latin glyph rendering, and zero text overflow before handing files to the user.
+- **No Steamworks Store Asset API:** Valve does not provide a Web API or `steamcmd` command for uploading store screenshots or capsules; keep staged upload folders flat, clearly numbered, and ready for drag-and-drop (or browser automation when requested).
+
+## Demo Isolation, Localization JSON, GIFs & EULA
+
+- **Strict Demo vs. Full store isolation:** Never include Full-only acts, bosses, endgame modes, trophy counts, or features in Demo screenshots, Demo GIFs, Demo trailers, or Demo store copy.
+- **Store localization JSON & inline GIFs:** When translating Steam's exported store localization JSON (`storepage_*_all.json`), keep every `{STEAM_APP_IMAGE}` token intact across all languages so inline GIFs render in every locale. Use Steam's **Localized Image Groups** under **Upload Custom Images** if shipping per-language GIFs.
+- **Standalone EULA:** Single-player games with no custom legal agreement do not require a custom EULA; select **My game does not include any End User License Agreements** on both the Full and Demo apps.
