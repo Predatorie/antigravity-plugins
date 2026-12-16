@@ -1,5 +1,5 @@
-# Handoff - mick - 2026-12-15
-Sync the updated `game-studio` workflow across **macOS**, **Windows**, and **Linux**, including the Steam/Demo build isolation and MSBuild hardening lessons, `/new-project` platform prompt and starter template upgrades, 90-degree side-profile PixMiniMax walk rules, `/architect-analysis`, `/code-review`, `/security-review`, and `/be-ambitious`.
+# Handoff - mick - 2026-12-16
+Sync the updated `game-studio` workflow across **macOS**, **Windows**, and **Linux**, including the Steam store asset & slot-grouped localized screenshot rules (`store-pages.md`), proportional mount/vehicle scaling & per-frame foot grounding (`pixel-art-pipeline.md`), Steam/Demo build isolation and MSBuild hardening lessons, `/new-project` platform prompt and starter template upgrades, 90-degree side-profile PixMiniMax walk rules, `/architect-analysis`, `/code-review`, `/security-review`, and `/be-ambitious`.
 
 ## Resume here
 **Next step (AGENT ACTION ON MAC / WINDOWS FIRST):**
@@ -98,6 +98,9 @@ Confirm:
 - `code-reviewer` appears in available subagents.
 
 ## What I did this session
+- **Steam Store Asset & Localized Screenshot Workflow (`2026-12-16`):**
+  - Expanded `game-studio/rules/store-pages.md` to cover unobstructed capsules and `1920x1080` gameplay trailer covers (clear of Steam's centered Play button overlay, readable at `232x130`), deterministic frame-for-frame aligned localized store screenshots (suppressing English-only overlays in English captures too), Steamworks filename suffixes staged **by screenshot slot** (`by_slot/00_base_english/`, `01_<shot>/`, ...) for fast batch drag-and-drop, mandatory side-by-side alignment QA sheets, Demo vs. Full store isolation, `{STEAM_APP_IMAGE}` preservation in localization JSONs, and standalone EULA guidance.
+  - Added Rule 8 to `game-studio/rules/pixel-art-pipeline.md` for proportional mount/animal/chariot/artillery/vehicle scaling (with matching contact-shadow footprints) and per-frame foot grounding with clamped upward lift.
 - **Steam & Release Build Isolation Hardening (existing and new projects):**
   - Updated `game-studio/rules/game-build-isolation.md` with compile-time `#if !DEMO` / `#if DEBUG` gating + `PEReader` IL/metadata checks, lowercase `-p:ShipVariant=demo` consistency, variant-isolated helper tool `ProjectReference`s, MSBuild `<Exec>` shell-metacharacter validation, `audio.gapk` SHA-256 manifest verification, HKDF-SHA256 save vs data-manifest key separation, and the rule never to push Steam depots without explicit user approval.
   - Updated `game-studio/rules/engineering-standards.md` with symlink/`ReparsePoint` rejection (including dangling symlinks and parent directories), single-open bounded readers, HKDF domain separation, MSBuild `<Exec>` guards, silent audio startup fallback, tamper-locked profile reset UI, invariant-culture log formatting, and path redaction in thrown exceptions.
@@ -122,8 +125,9 @@ Confirm:
 - **Single owner per rule:** `game-build-isolation.md`, `engineering-standards.md`, and `pixel-art-pipeline.md` hold the studio defaults so both existing and newly scaffolded projects inherit them automatically on `git pull`.
 
 ## Files & pointers
-- Touched in this update: `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/{game-build-isolation.md,engineering-standards.md,pixel-art-pipeline.md}`, `game-studio/skills/game-audio/templates/{build/GameAudio.targets,tests/Tests/Tests.csproj}`, `game-studio/skills/new-project/{SKILL.md,templates/*/architecture.md,templates/common/error-handling.md,templates/common/logging.md}`, `game-studio/skills/pixel-art-pipeline/{SKILL.md,templates/monogame/build/GameShaders.targets}`
+- Touched in this update (`2026-12-16`): `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/{store-pages.md,pixel-art-pipeline.md}`
+- Touched in the `2026-12-15` update: `game-studio/rules/{game-build-isolation.md,engineering-standards.md}`, `game-studio/skills/game-audio/templates/{build/GameAudio.targets,tests/Tests/Tests.csproj}`, `game-studio/skills/new-project/{SKILL.md,templates/*/architecture.md,templates/common/error-handling.md,templates/common/logging.md}`, `game-studio/skills/pixel-art-pipeline/{SKILL.md,templates/monogame/build/GameShaders.targets}`
 - Start at: `doc/handoffs/mick.md` and `README.md`
 
 ---
-_Updated on 2026-12-15._
+_Updated on 2026-12-16._
