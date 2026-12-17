@@ -35,7 +35,7 @@ chmod +x ~/.gemini/config/synced-plugins/game-studio/skills/security-review/scri
 
 # 4. Verify pixel-art-pipeline scripts, citation checker, and hardened game-audio template harness
 python3 -m pip install --upgrade pillow numpy
-for s in snap_palette.py ldtk_surface_plan.py generate_normals.py validate_normals.py make_prop_strip_canvas.py slice_sprites.py build_mannequin_library.py extract_nb3_strip.py stabilize_strip.py assemble_sheet.py process_character_strip.py; do
+for s in snap_palette.py ldtk_surface_plan.py offset_mask.py generate_normals.py validate_normals.py make_prop_strip_canvas.py slice_sprites.py build_mannequin_library.py extract_nb3_strip.py stabilize_strip.py assemble_sheet.py process_character_strip.py; do
   python3 ~/.gemini/config/synced-plugins/game-studio/skills/pixel-art-pipeline/scripts/$s --selftest
 done
 python3 ~/.gemini/config/synced-plugins/game-studio/skills/architect-analysis/scripts/check_citations.py --selftest
@@ -79,7 +79,7 @@ Pop-Location
 # 4. Verify pixel-art-pipeline scripts, citation checker, and hardened game-audio template harness
 python -m pip install --upgrade pillow numpy
 $PixelScripts = "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\pixel-art-pipeline\scripts"
-foreach ($s in "snap_palette.py","ldtk_surface_plan.py","generate_normals.py","validate_normals.py","make_prop_strip_canvas.py","slice_sprites.py","build_mannequin_library.py","extract_nb3_strip.py","stabilize_strip.py","assemble_sheet.py","process_character_strip.py") {
+foreach ($s in "snap_palette.py","ldtk_surface_plan.py","offset_mask.py","generate_normals.py","validate_normals.py","make_prop_strip_canvas.py","slice_sprites.py","build_mannequin_library.py","extract_nb3_strip.py","stabilize_strip.py","assemble_sheet.py","process_character_strip.py") {
   python "$PixelScripts\$s" --selftest
 }
 python "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\architect-analysis\scripts\check_citations.py" --selftest
@@ -98,6 +98,11 @@ Confirm:
 - `code-reviewer` appears in available subagents.
 
 ## What I did this session
+- **NB3 Pixel-Art Recipes & Seamless Tile Masking (`2026-12-17`):**
+  - Added clean-room `game-studio/skills/pixel-art-pipeline/scripts/offset_mask.py` (with fail-closed `--selftest`) for half-tile rolling, lossless RGB `14%` cross seam masks, and `--unroll` restoration.
+  - Added `game-studio/skills/pixel-art-pipeline/references/nb3-recipes.md` covering two-keyframe A->B `4:1 2K` attack/action in-betweens (zero PixelLab cost), color-anchored OpenGL normal prompts (`+X` pink, `-X` cyan, `+Y` mint green, `-Y` violet, `#8080FF` `+Z`) + emissive/roughness maps, seamless roll-and-mask tiles & `4x4` Dual-Grid autotiles, silhouette-locked palette swaps/demakes, 9-slice UI panels (`<= 22%` corners), 3-layer HUD bars, 5-layer aligned parallax, and optional `gemini-api` CLI (`v0.7.0+`) flags.
+  - Updated `game-studio/skills/pixel-art-pipeline/SKILL.md`, `game-studio/rules/pixel-art-pipeline.md`, `README.md`, and the macOS/Windows `--selftest` verification loops above (now 12 pixel-art scripts).
+  - **Optional `gemini-api` CLI note (macOS / Linux / Windows):** Built-in `image-generator` covers interactive NB3 work without separate API billing; install `gemini-api` (`v0.7.0+`, requires paid `GEMINI_API_KEY`) only if you want scripted shell batches, native `--background transparent`, multi-image `--out ./dir/layer.png`, or `--mask` seam inpainting (`curl -fsSL https://raw.githubusercontent.com/google-gemini/gemini-api-cli/main/scripts/install.sh | bash` on macOS/Linux; download Windows release binary from `google-gemini/gemini-api-cli` Releases on Windows).
 - **3D Hand Animations Skill (`2026-12-17`):**
   - Added lean on-demand `/hand-animations` skill (`game-studio/skills/hand-animations/SKILL.md`, zero binary bloat) wrapping `kevintngo/handcraft` (MIT, 64 60 fps hand motions + `tools/retarget.mjs` GLB retargeter via a ~5.4 MiB cone-mode sparse download) with bone-masked layering steps for Three.js/OpenGame 3D, Redot/Godot 3D, and Unreal Engine 5.
 - **Steam Store Asset & Localized Screenshot Workflow (`2026-12-16`):**
@@ -127,7 +132,7 @@ Confirm:
 - **Single owner per rule:** `game-build-isolation.md`, `engineering-standards.md`, and `pixel-art-pipeline.md` hold the studio defaults so both existing and newly scaffolded projects inherit them automatically on `git pull`.
 
 ## Files & pointers
-- Touched in this update (`2026-12-17`): `README.md`, `doc/handoffs/mick.md`, `game-studio/skills/hand-animations/SKILL.md`
+- Touched in this update (`2026-12-17`): `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/pixel-art-pipeline.md`, `game-studio/skills/pixel-art-pipeline/{SKILL.md,references/nb3-recipes.md,scripts/offset_mask.py}`, `game-studio/skills/hand-animations/SKILL.md`
 - Touched in the `2026-12-16` update: `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/{store-pages.md,pixel-art-pipeline.md}`
 - Touched in the `2026-12-15` update: `game-studio/rules/{game-build-isolation.md,engineering-standards.md}`, `game-studio/skills/game-audio/templates/{build/GameAudio.targets,tests/Tests/Tests.csproj}`, `game-studio/skills/new-project/{SKILL.md,templates/*/architecture.md,templates/common/error-handling.md,templates/common/logging.md}`, `game-studio/skills/pixel-art-pipeline/{SKILL.md,templates/monogame/build/GameShaders.targets}`
 - Start at: `doc/handoffs/mick.md` and `README.md`

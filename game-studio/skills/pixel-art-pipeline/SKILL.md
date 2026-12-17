@@ -52,10 +52,10 @@ Pick the route automatically from the requested asset type without asking the us
 
 | Requested Asset | Route Automatically | Generator | Mandatory Studio Finish |
 | --- | --- | --- | --- |
-| Arenas, maps, level backdrops | `/pixel-art-pipeline arena` | LDtk `1:1` plate + Nano Banana 3 | `snap_palette.py` + `generate_normals.py --refine-ai` + `validate_normals.py` |
+| Arenas, maps, level backdrops | `/pixel-art-pipeline arena` | LDtk `1:1` plate + Nano Banana 3 (or `offset_mask.py` / `4x4` Dual-Grid in `references/nb3-recipes.md` for seamless tilesets) | `snap_palette.py` + `generate_normals.py --refine-ai` + `validate_normals.py` |
 | Humanoid characters (`topdown4`/`iso8` idle, walk, run at `32`–`128 px`) | `/pixel-art-pipeline character` | 2-Bone IK mannequin cards + Nano Banana 3 | `process_character_strip.py` (extract, Gait QC, auto-mirror, palette snap, Aseprite 1-px outline, normals) |
-| Props, vehicles, wheeled objects, VFX | `/pixel-art-pipeline strip` | `#FF00FF` strip canvas + Nano Banana 3 | `process_prop_strip.py` (slice, palette snap, Aseprite 1-px outline, normals) |
-| True 90-degree side-profile walks/gallops (side-view humanoids, cavalry, mounts), quadrupeds, non-humanoid creatures, custom combat/attack motions | `/pixel-art-pipeline pixellab` | NB3 `F0`/`ref1` (90-deg mid-stride for side walks) + PixelLab `animate_image_pixminimax` (2-seed pinned loop for walks; unpinned for one-shot attacks) | Curate winning `0..N-1` vs `1..N` slice -> `snap_palette.py --keep-size` + Aseprite 1-px outline + `generate_normals.py` + `validate_normals.py` |
+| Props, vehicles, wheeled objects, VFX, simple one-shot weapon/prop attacks, palette swaps, 9-slice UI / HUD / parallax | `/pixel-art-pipeline strip` + `references/nb3-recipes.md` | `#FF00FF` strip canvas or two-keyframe A->B in-betweens (`4:1 2K`) + Nano Banana 3 | `process_prop_strip.py` for strips (slice, palette snap, Aseprite 1-px outline, normals); `snap_palette.py` for UI/HUD/parallax (keep UI/HUD unlit) |
+| True 90-degree side-profile walks/gallops (side-view humanoids, cavalry, mounts), quadrupeds, non-humanoid creatures, complex multi-limb combat/attack motions | `/pixel-art-pipeline pixellab` | NB3 `F0`/`ref1` (90-deg mid-stride for side walks) + PixelLab `animate_image_pixminimax` (2-seed pinned loop for walks; unpinned for one-shot attacks) | Curate winning `0..N-1` vs `1..N` slice -> `snap_palette.py --keep-size` + Aseprite 1-px outline + `generate_normals.py` + `validate_normals.py` |
 
 ## Copy Map (`/pixel-art-pipeline new`)
 
@@ -65,6 +65,7 @@ Copy the scripts into `tools/` (any engine) and, for MonoGame projects, copy the
 | --- | --- | --- |
 | `scripts/snap_palette.py` | `tools/snap_palette.py` | Any |
 | `scripts/ldtk_surface_plan.py` | `tools/ldtk_surface_plan.py` | Any |
+| `scripts/offset_mask.py` | `tools/offset_mask.py` | Any |
 | `scripts/generate_normals.py` | `tools/generate_normals.py` | Any |
 | `scripts/validate_normals.py` | `tools/validate_normals.py` | Any |
 | `scripts/make_prop_strip_canvas.py` | `tools/make_prop_strip_canvas.py` | Any |
@@ -97,7 +98,7 @@ Copy the scripts into `tools/` (any engine) and, for MonoGame projects, copy the
 3. Pass the world `RenderTarget2D` to the scene manager so scenes composite directly back to the world target without `GetRenderTargets()` allocations.
 4. Run all Python self-tests and `dotnet build && dotnet test --no-build`.
 
-### `/pixel-art-pipeline arena` (LDtk Surface Plan + Pixel-Snap Palette)
+### `/pixel-art-pipeline arena` (LDtk Surface Plan + Pixel-Snap Palette + Seamless Tiles)
 
 1. Export a `1:1` flat layout plate from LDtk:
    `python3 tools/ldtk_surface_plan.py data/arenas/<arena>.ldtk --output docs/art/guides/<arena>_surface_plan.png --verify`
@@ -105,10 +106,11 @@ Copy the scripts into `tools/` (any engine) and, for MonoGame projects, copy the
 3. Snap to the logical pixel grid (e.g. `640x360` scaled `2x` to `1280x720`) and quantize to a shared Act/biome palette (`<= 192` colors) enforcing `docs/art-bible.md` terrain saturation and value bands:
    `python3 tools/snap_palette.py --input docs/art/masters/<arena>_raw.png --output assets/art/<arena>_bg.png --palette data/palettes/<act>.json --subset terrain --grid-w 640 --grid-h 360 --scale 2`
 4. Verify `exactBlockRatio == 1.0`, `uniqueColors <= 192`, and inspect in-game captures.
+5. **Scrolling/tiled maps:** Use `tools/offset_mask.py` (half-tile roll + lossless RGB `14%` cross seam mask) and the `4x4` Dual-Grid autotile recipe in [references/nb3-recipes.md](./references/nb3-recipes.md).
 
 ### `/pixel-art-pipeline character` (2-Bone IK Mannequins + NB3 + Gait Physics QC)
 
-Use this as the default path for humanoid `topdown4` and `iso8` idle, walk, and run animations (`32x32` `chibi_32`, `48x48` `cozy_48`, `64x64` `studio_64`, `128x128` `heroic_128`). Read [references/character-prompts.md](./references/character-prompts.md) for the exact resolution-aware face budgets, `BACK VIEW ONLY` rules, and long-robe slit prompts. (Use `/pixel-art-pipeline pixellab` for true 90-degree side-profile walks/gallops, non-humanoids, or bespoke combat attacks.)
+Use this as the default path for humanoid `topdown4` and `iso8` idle, walk, and run animations (`32x32` `chibi_32`, `48x48` `cozy_48`, `64x64` `studio_64`, `128x128` `heroic_128`). Read [references/character-prompts.md](./references/character-prompts.md) for the exact resolution-aware face budgets, `BACK VIEW ONLY` rules, and long-robe slit prompts. (Use `references/nb3-recipes.md` for simple two-keyframe one-shot attacks, or `/pixel-art-pipeline pixellab` for true 90-degree side-profile walks/gallops, non-humanoids, and complex multi-limb combat/attack cycles.)
 
 1. **Generate the procedural CC0 4-tone 2-Bone IK mannequin cards on demand** (Bright Silver = right limbs, Deep Slate = left limbs, Mid Grey = head/waist, on `#FF00FF`):
    `python3 tools/build_mannequin_library.py --out-dir docs/art/mannequins --archetype studio_64 --perspective topdown4 --cycle walk`
@@ -128,7 +130,7 @@ Use this as the default path for humanoid `topdown4` and `iso8` idle, walk, and 
 
 ### `/pixel-art-pipeline pixellab` (90-Degree Side-Profile & Non-Humanoid PixMiniMax -> Studio Finish)
 
-Trigger this route automatically for true 90-degree side-profile walks/gallops (side-view humanoids, cavalry, mounts), quadrupeds, non-humanoid creatures, or bespoke combat/attack cycles.
+Trigger this route automatically for true 90-degree side-profile walks/gallops (side-view humanoids, cavalry, mounts), quadrupeds, non-humanoid creatures, or complex multi-limb combat/attack cycles.
 
 1. **Check PixelLab MCP availability & balance:** Call `get_balance` on the `pixellab` MCP server. If `pixellab` is disabled or has insufficient credits, stop and report the block to the user rather than generating unguided multi-frame freehand AI sheets.
 2. **Lock `F0` / `ref1` on the studio style:** Generate the first-frame sprite with `image-generator` anchored to `docs/art/style-anchor.png` on solid `#FF00FF`.
@@ -150,9 +152,9 @@ Trigger this route automatically for true 90-degree side-profile walks/gallops (
      `python3 tools/generate_normals.py --sprite assets/sprites/<asset>_<cycle>.png --cell <cell_w> && python3 tools/validate_normals.py --diffuse assets/sprites/<asset>_<cycle>.png --normal assets/sprites/<asset>_<cycle>_n.png`
    - Visually inspect the finished strip for alternating limb cycles, zero stray specks, crisp 1-px exterior outline, and clean loop wrap before committing.
 
-### `/pixel-art-pipeline strip` (Single-Call Magenta Props, Vehicles & VFX)
+### `/pixel-art-pipeline strip` (Single-Call Magenta Props, Vehicles, VFX & NB3 Recipes)
 
-Use this for non-humanoid props, vehicles, wheeled objects, and combat VFX:
+Use this for non-humanoid props, vehicles, wheeled objects, combat VFX, simple two-keyframe one-shot attacks, silhouette-locked palette swaps, 9-slice UI panels, 3-layer HUD bars, and 5-layer parallax layers (see [references/nb3-recipes.md](./references/nb3-recipes.md) for prompts and optional `gemini-api` CLI flags):
 
 1. Build a `#FF00FF` magenta multi-frame canvas from an approved single sprite:
    `python3 tools/make_prop_strip_canvas.py --input assets/sprites/<prop>.png --output docs/art/guides/strips/<prop>_canvas.png --frames <N> --cols <C>`
@@ -166,7 +168,7 @@ Use this for non-humanoid props, vehicles, wheeled objects, and combat VFX:
 
 Convention: **OpenGL tangent space** (`+R` right, `+G` up, `+B` viewer; neutral flat `#8080FF`).
 
-- **Hero backdrops / arenas:** Generate a 3D-aware tangent-space normal map with `image-generator` anchored to `<arena>_bg.png`, save raw to `docs/art/masters/`, then refine and grid-snap:
+- **Hero backdrops / arenas:** Generate a 3D-aware tangent-space normal map with `image-generator` anchored to `<arena>_bg.png` using the color-anchored OpenGL prompt in [references/nb3-recipes.md](./references/nb3-recipes.md) (`+X` warm pink, `-X` cool cyan, `+Y` mint green, `-Y` violet, `#8080FF` `+Z`), save raw to `docs/art/masters/`, then refine and grid-snap:
   `python3 tools/generate_normals.py --refine-ai docs/art/masters/<arena>_bg_n_ai.png --diffuse assets/art/<arena>_bg.png --output assets/art/<arena>_bg_n.png`
 - **Multi-frame sprites, crates, props & vehicles:** Generate zero-jitter volume + luminance-bevel normals:
   `python3 tools/generate_normals.py --all-sprites`
@@ -177,6 +179,7 @@ Convention: **OpenGL tangent space** (`+R` right, `+G` up, `+B` viewer; neutral 
 Run all verification checks before committing:
 - `python3 tools/snap_palette.py --selftest`
 - `python3 tools/ldtk_surface_plan.py --selftest`
+- `python3 tools/offset_mask.py --selftest`
 - `python3 tools/generate_normals.py --selftest`
 - `python3 tools/validate_normals.py --selftest && python3 tools/validate_normals.py --all`
 - `python3 tools/make_prop_strip_canvas.py --selftest`
