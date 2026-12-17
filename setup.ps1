@@ -44,7 +44,7 @@ $tmpJson = Join-Path $ConfigDir (".plugins.json.tmp." + [System.Guid]::NewGuid()
 try {
     [System.IO.File]::WriteAllText($tmpJson, $json + [Environment]::NewLine, (New-Object System.Text.UTF8Encoding $false))
     if (Test-Path -LiteralPath $PluginsJson) {
-        [System.IO.File]::Replace($tmpJson, $PluginsJson, $null)
+        [System.IO.File]::Replace($tmpJson, $PluginsJson, [NullString]::Value)
     } else {
         [System.IO.File]::Move($tmpJson, $PluginsJson)
     }
