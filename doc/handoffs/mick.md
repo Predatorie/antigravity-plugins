@@ -1,5 +1,5 @@
-# Handoff - mick - 2026-12-16
-Sync the updated `game-studio` workflow across **macOS**, **Windows**, and **Linux**, including the Steam store asset & slot-grouped localized screenshot rules (`store-pages.md`), proportional mount/vehicle scaling & per-frame foot grounding (`pixel-art-pipeline.md`), Steam/Demo build isolation and MSBuild hardening lessons, `/new-project` platform prompt and starter template upgrades, 90-degree side-profile PixMiniMax walk rules, `/architect-analysis`, `/code-review`, `/security-review`, and `/be-ambitious`.
+# Handoff - mick - 2026-12-17
+Sync the updated `game-studio` workflow across **macOS**, **Windows**, and **Linux**, including `/hand-animations` (on-demand 3D hand retargeting), the Steam store asset & slot-grouped localized screenshot rules (`store-pages.md`), proportional mount/vehicle scaling & per-frame foot grounding (`pixel-art-pipeline.md`), Steam/Demo build isolation and MSBuild hardening lessons, `/new-project` platform prompt and starter template upgrades, 90-degree side-profile PixMiniMax walk rules, `/architect-analysis`, `/code-review`, `/security-review`, and `/be-ambitious`.
 
 ## Resume here
 **Next step (AGENT ACTION ON MAC / WINDOWS FIRST):**
@@ -94,10 +94,12 @@ Remove-Item -Recurse -Force $TmpAudio
 ### Verify in a Fresh Antigravity Session (All Platforms)
 Confirm:
 - `engineering-standards.md`, `game-build-isolation.md`, `pixel-art-pipeline.md`, `aaa-screen-quality-bar.md`, and `no-secrets-in-git.md` load from `synced-plugins/game-studio/rules/` with no local duplicates.
-- `/new-project`, `/code-review`, `/security-review`, `/architect-analysis`, `/pixel-art-pipeline`, and `/be-ambitious` appear in the `/` skill menu.
+- `/new-project`, `/code-review`, `/security-review`, `/architect-analysis`, `/pixel-art-pipeline`, `/hand-animations`, and `/be-ambitious` appear in the `/` skill menu.
 - `code-reviewer` appears in available subagents.
 
 ## What I did this session
+- **3D Hand Animations Skill (`2026-12-17`):**
+  - Added lean on-demand `/hand-animations` skill (`game-studio/skills/hand-animations/SKILL.md`, zero binary bloat) wrapping `kevintngo/handcraft` (MIT, 64 60 fps hand motions + `tools/retarget.mjs` GLB retargeter via a ~5.4 MiB cone-mode sparse download) with bone-masked layering steps for Three.js/OpenGame 3D, Redot/Godot 3D, and Unreal Engine 5.
 - **Steam Store Asset & Localized Screenshot Workflow (`2026-12-16`):**
   - Expanded `game-studio/rules/store-pages.md` to cover unobstructed capsules and `1920x1080` gameplay trailer covers (clear of Steam's centered Play button overlay, readable at `232x130`), deterministic frame-for-frame aligned localized store screenshots (suppressing English-only overlays in English captures too), Steamworks filename suffixes staged **by screenshot slot** (`by_slot/00_base_english/`, `01_<shot>/`, ...) for fast batch drag-and-drop, mandatory side-by-side alignment QA sheets, Demo vs. Full store isolation, `{STEAM_APP_IMAGE}` preservation in localization JSONs, and standalone EULA guidance.
   - Added Rule 8 to `game-studio/rules/pixel-art-pipeline.md` for proportional mount/animal/chariot/artillery/vehicle scaling (with matching contact-shadow footprints) and per-frame foot grounding with clamped upward lift.
@@ -125,9 +127,10 @@ Confirm:
 - **Single owner per rule:** `game-build-isolation.md`, `engineering-standards.md`, and `pixel-art-pipeline.md` hold the studio defaults so both existing and newly scaffolded projects inherit them automatically on `git pull`.
 
 ## Files & pointers
-- Touched in this update (`2026-12-16`): `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/{store-pages.md,pixel-art-pipeline.md}`
+- Touched in this update (`2026-12-17`): `README.md`, `doc/handoffs/mick.md`, `game-studio/skills/hand-animations/SKILL.md`
+- Touched in the `2026-12-16` update: `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/{store-pages.md,pixel-art-pipeline.md}`
 - Touched in the `2026-12-15` update: `game-studio/rules/{game-build-isolation.md,engineering-standards.md}`, `game-studio/skills/game-audio/templates/{build/GameAudio.targets,tests/Tests/Tests.csproj}`, `game-studio/skills/new-project/{SKILL.md,templates/*/architecture.md,templates/common/error-handling.md,templates/common/logging.md}`, `game-studio/skills/pixel-art-pipeline/{SKILL.md,templates/monogame/build/GameShaders.targets}`
 - Start at: `doc/handoffs/mick.md` and `README.md`
 
 ---
-_Updated on 2026-12-16._
+_Updated on 2026-12-17._
