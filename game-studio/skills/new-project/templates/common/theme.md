@@ -99,6 +99,22 @@ stretch or tile.
 | Stroke weight | |
 | Slot sizes and padding | |
 
+### Mandatory padding, margin, and breathing room (no exceptions)
+
+Every screen, panel, HUD cluster, toast, badge, card, and modal uses these minimum spacing floors from the `4/8/12/16/24/32 px` scale at 1080p (scaled with resolution; never collapse padding below the floor to squeeze content in):
+
+| Surface class | Min horizontal padding | Min vertical padding | Min gap / outer margin |
+| --- | --- | --- | --- |
+| Modals, ledgers, and full cards | `24 px` (`32 px` preferred) | `24 px` (`32 px` preferred) | `16 px` (`24 px` preferred) between sections |
+| Standard cards and panels | `16 px` (`24 px` preferred) | `16 px` (`24 px` preferred) | `12 px` (`16 px` preferred) between sibling cards |
+| Nested framed slots / trays | `12 px` (`16 px` preferred) | `12 px` (`16 px` preferred) | `12 px` (`16 px` preferred) between child and parent borders |
+| HUD scrims and floating toasts | `16 px` (`24 px` preferred for display toasts) | `8 px` (`12 px` preferred for display toasts) | `12 px` (`16 px` preferred) between neighboring clusters |
+| Compact status chips / micro-badges | `12 px` | `8 px` | `8 px` (`12 px` preferred) between sibling chips |
+
+- Nested child and parent borders must never touch or sit within `< 8 px` of each other, and icons or uppercase display text must never graze a border.
+- Prefer single-row metadata headers over stacked multi-line headers when stacking forces an unnecessary scrollbar on fixed-grid tabs.
+- **Localized font parity:** Every localized heading font (Latin-Extended, Cyrillic, CJK) must match the source English heading font's optical cap height and line height at `100%`, `125%`, and `150%` text scales. Replace any font whose native metrics bloat localized headings instead of shipping oversized wrapped UI.
+
 ## Motion
 
 A modal has one value for entry and one for exit.
