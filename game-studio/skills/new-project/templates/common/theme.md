@@ -113,6 +113,8 @@ Every screen, panel, HUD cluster, toast, badge, card, and modal uses these minim
 
 - Nested child and parent borders must never touch or sit within `< 8 px` of each other, and icons or uppercase display text must never graze a border.
 - Prefer single-row metadata headers over stacked multi-line headers when stacking forces an unnecessary scrollbar on fixed-grid tabs.
+- **Uniform left-to-right flow and zero dead space:** Lay out sibling cards and category panes uniformly left-to-right across all tabs and screens (never stacking single-column cards top-to-bottom on one tab while sibling tabs flow left-to-right). Size every card to its real content so empty whitespace never triggers an avoidable scrollbar.
+- **Scrollbar gutter:** Reserve at least `16 px` right padding inside scrollable containers so right-aligned headers, labels, or badges never clip the scrollbar track or panel border. Always verify zero-scrollbar fit in the live gameplay state (with all active header or report lines shown).
 - **Localized font parity:** Every localized heading font (Latin-Extended, Cyrillic, CJK) must match the source English heading font's optical cap height and line height at `100%`, `125%`, and `150%` text scales. Replace any font whose native metrics bloat localized headings instead of shipping oversized wrapped UI.
 
 ## Motion
