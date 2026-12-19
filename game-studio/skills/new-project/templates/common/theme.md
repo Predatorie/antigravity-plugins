@@ -99,6 +99,8 @@ stretch or tile.
 | Stroke weight | |
 | Slot sizes and padding | |
 
+- **Sharp, crisp, and optically aligned assets:** Ship UI, HUD, item, and status icons as square power-of-two RGBA textures (`128x128`, `256x256`, or `512x512`, or uniform integer cells for pixel art) with at least `6-8%` transparent border padding (never touching the outer canvas edge). Clear stray RGB in transparent pixels and pair with premultiplied alpha or importer alpha-border RGB dilation (`fix_alpha_border`) so filtering leaks no dark, white, or chroma halos. Center every icon on its opaque visual mass so sibling icons in rows and button grids share one baseline and visual weight. For smooth-scaled painted/vector UI, import downscaled icons with mipmaps, sample them with linear mipmap filtering in live viewports and offscreen capture targets (`SubViewport`s), and enable antialiasing on procedurally drawn shapes (pins, dots, badges). Deliberate integer-scaled pixel art uses nearest-neighbor point sampling with no mipmaps or antialiasing.
+
 ### Mandatory padding, margin, and breathing room (no exceptions)
 
 Every screen, panel, HUD cluster, toast, badge, card, and modal uses these minimum spacing floors from the `4/8/12/16/24/32 px` scale at 1080p (scaled with resolution; never collapse padding below the floor to squeeze content in):
