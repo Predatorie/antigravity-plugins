@@ -37,6 +37,7 @@ true:
 | Composition | The subject dead center and frontal with empty, mood-lit space around it, when the game needs another pose or framing |
 | Repeats and seams | The same texture patch repeated; a seam where a tile or a 9-slice edge meets |
 | Leftovers | Watermarks, signature smudges, frame borders or stray color from the generator |
+| Canvas, bleed & alignment | Non-square or non-power-of-two smooth/painted UI icons (pixel art uses uniform integer cells instead), silhouettes touching the outer `6-8%` bleed margin (`>= 6%` on smooth/painted icons), stray RGB on transparent pixels causing edge halos, or off-center/misaligned baselines relative to sibling icons (run the clean-up process in `art-bible.md`) |
 
 ## Audio checklist
 
