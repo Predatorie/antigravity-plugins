@@ -6,8 +6,7 @@ game feel weighty and responsive. `opengame-game-feel` holds the technique
 and the measurement for each one; read it before you build or tune.
 
 Two kinds of number appear below. A **rule** comes from a source checked
-word for word (`doc/aaa-game-director-research/verified.md` in the
-claude-skills repo). A **reference** is a value that shipped games or open
+word for word from primary accessibility/engine references. A **reference** is a value that shipped games or open
 code used: start from it, tune by play, and record the game's own value.
 Frame counts are at 60 fps.
 

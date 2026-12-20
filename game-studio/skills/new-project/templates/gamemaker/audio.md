@@ -32,7 +32,7 @@ Before each upload to Steam, run the release check on the extracted build folder
 an AppImage, extract it first with `--appimage-extract`):
 
 ```
-bash ~/.claude/skills/game-audio/scripts/check-no-loose-audio.sh <build folder>
+bash <synced-plugins>/game-studio/skills/game-audio/scripts/check-no-loose-audio.sh <build folder>
 ```
 
 It fails on any audio file outside the engine's archive (`.wav`, `.ogg`, `.mp3` and

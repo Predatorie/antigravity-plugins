@@ -18,11 +18,11 @@ Check whether a scheduled security review is due before creating a PR using [scr
 
 - Linux / macOS / Git Bash:
   ```bash
-  bash ~/.gemini/config/synced-plugins/game-studio/skills/security-review/scripts/security-cadence.sh --check
+  bash <synced-plugins>/game-studio/skills/security-review/scripts/security-cadence.sh --check   # default: ~/.gemini/config/synced-plugins
   ```
 - Windows PowerShell (PowerShell does not expand `~` for external executables):
   ```powershell
-  & 'C:\Program Files\Git\bin\bash.exe' "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\security-review\scripts\security-cadence.sh" --check
+  & 'C:\Program Files\Git\bin\bash.exe' '<synced-plugins>\game-studio\skills\security-review\scripts\security-cadence.sh' --check   # default: $env:USERPROFILE\.gemini\config\synced-plugins
   ```
 
 - **Cross-platform:** Portable across Linux bash, macOS stock bash 3.2, and Git Bash on Windows (`C:\Program Files\Git\bin\bash.exe`).
@@ -31,11 +31,11 @@ Check whether a scheduled security review is due before creating a PR using [scr
 - **When to run `--record`:** Run `--record` **only** after completing a scheduled cadence audit (`<baseline>..<default-branch>`) or full-repo audit — **never** after a single-PR on-demand audit (`<base>...HEAD`), or earlier commits on the default branch will be silently skipped:
   - Linux / macOS / Git Bash:
     ```bash
-    bash ~/.gemini/config/synced-plugins/game-studio/skills/security-review/scripts/security-cadence.sh --record
+    bash <synced-plugins>/game-studio/skills/security-review/scripts/security-cadence.sh --record
     ```
   - Windows PowerShell:
     ```powershell
-    & 'C:\Program Files\Git\bin\bash.exe' "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\security-review\scripts\security-cadence.sh" --record
+    & 'C:\Program Files\Git\bin\bash.exe' '<synced-plugins>\game-studio\skills\security-review\scripts\security-cadence.sh' --record
     ```
 
 ## Steps

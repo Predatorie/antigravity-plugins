@@ -14,9 +14,8 @@ description: >-
 # game-audio
 
 The templates in `templates/` are the one source of the audio code. They are laid out like a
-small game and build as they are: `GAME_AUDIO_DOTNET=1 bash tests/game-audio.test.sh` in the
-claude-skills checkout proves them. The rules behind them are in
-`~/.claude/skills/global/dotnet-game-audio.md`; read it before you change a game's audio.
+small game and build as they are: Copy `templates/` to a temp directory and run `dotnet test tests/Tests/Tests.csproj` to verify them. The rules behind them are in
+`game-studio/skills/game-audio/references/dotnet-game-audio.md`; read it before you change a game's audio.
 
 Every mode works on a MonoGame repo except `release-check`, which takes any engine's export.
 
@@ -100,7 +99,7 @@ the solution instead when the repo has one.
    last for those files, because a later `binary` line would unset its filter.
 6. **Verify.** Run `oggenc --version`. Missing → stop and give the install line from
    `tools/PackAudio/OggEncoder.cs`. Run the build and the full test suite, and fix the wiring
-   until both are green. Then run `bash ~/.claude/skills/global/hooks/audio-guard.sh --scan .`:
+   until both are green. Then run `bash <synced-plugins>/game-studio/skills/game-audio/scripts/audio-guard.sh --scan .`:
    no output and exit 0 means clean; report each line it prints.
 7. **Report and stop.** List the files added, wired and skipped. Say that:
    - the three placeholder sounds are generated tones that pass the tests, that
@@ -114,7 +113,7 @@ the solution instead when the repo has one.
 ## /game-audio check
 
 Runs on any MonoGame repo, on request. It answers two questions, in this order: does the game
-meet the rules in `global/dotnet-game-audio.md`, and how does its code differ from the
+meet the rules in `game-studio/skills/game-audio/references/dotnet-game-audio.md`, and how does its code differ from the
 templates? A failed rule is a finding. A template difference is information, unless the game
 uses the template design. The skill reads and reports, and changes nothing until the user
 approves a change. Its one write before then is the Release build of step 3, into `bin/` and
@@ -122,7 +121,7 @@ approves a change. Its one write before then is the Release build of step 3, int
 
 1. **Find the projects and `<Root>`** as in step 1 of `new`, with no branch and no new
    project. A dirty tree is fine up to step 6; step 7 needs a clean one. Leave out `bin/`,
-   `obj/` and `.claude/worktrees/` when you search, because worktrees hold copies of every
+   `obj/` and `.worktrees/` when you search, because worktrees hold copies of every
    project. A repo with no audio pack has not adopted the design: say so, offer `new`, and stop.
    A pack with its own name and format (`audio.qpak`, `.mcpk`) is a pack.
 2. **Name the design.** The game uses the **template design** when its game project imports
@@ -131,8 +130,8 @@ approves a change. Its one write before then is the Release build of step 3, int
 3. **Check the rules**, for both designs. Each line is **pass**, **fail**, **unclear** or
    **n/a**, with the `file:line` that shows it:
    - **Banned lines** (rules 1, 5 and 7): run
-     `bash ~/.claude/skills/global/hooks/audio-guard.sh --scan <repo>`. It skips `bin/`,
-     `obj/`, `.git/` and `.claude/worktrees/`. It also finds a project item that copies audio
+     `bash <synced-plugins>/game-studio/skills/game-audio/scripts/audio-guard.sh --scan <repo>`. It skips `bin/`,
+     `obj/`, `.git/` and `.worktrees/`. It also finds a project item that copies audio
      to the output or publish folder, which the build below does not show. Each line it
      prints is a fail.
    - **No loose audio** (rule 1): build the game project in Release with no other
@@ -140,7 +139,7 @@ approves a change. Its one write before then is the Release build of step 3, int
      `<project> -> <path to the game's .dll>`; the output folder is the folder that holds that
      file (`Directory.Build.props` can move it). On Windows, convert the path with
      `cygpath -u` for Git Bash. Run
-     `bash ~/.claude/skills/game-audio/scripts/check-no-loose-audio.sh <output folder>`.
+     `bash <synced-plugins>/game-studio/skills/game-audio/scripts/check-no-loose-audio.sh <output folder>`.
      A build that fails makes this line, the build inputs and NVorbis **unclear**: give the
      first build error, and go on with the other lines. Then find the test that fails when a WAV
      or OGG reaches the game's output (or a copy of it in the tests project's output). No such
@@ -215,7 +214,7 @@ approves a change. Its one write before then is the Release build of step 3, int
      - **Take the template**: overwrite the game's file with the template.
      - **Keep the game's file**: a game-only change.
      - **Move it into the templates**: the game holds a fix the templates lack. Record it for
-       a claude-skills change and leave the game's file alone.
+       a synced-plugins change and leave the game's file alone.
    - **Own design:** ask nothing about the template differences. When every rule that applies
      passes, say that the game needs no change. A move to the template design is a separate,
      planned task the user asks for; `check` does not start it.
@@ -227,7 +226,7 @@ approves a change. Its one write before then is the Release build of step 3, int
 
 ## /game-audio release-check `<export-dir>`
 
-Run `bash ~/.claude/skills/game-audio/scripts/check-no-loose-audio.sh <export-dir>` on the folder
+Run `bash <synced-plugins>/game-studio/skills/game-audio/scripts/check-no-loose-audio.sh <export-dir>` on the folder
 that goes to Steam, for any engine. It exits 1 and lists each loose audio file, or prints one line
 and exits 0. For a failure in a Godot, Redot or Unreal export, point the user at the
 "No loose audio" section of that engine's `audio.md` from `/new-project`.

@@ -2,7 +2,7 @@
 
 This doc owns how {{PROJECT}} looks: the look's pillars, colour, light, shape, effects,
 animation and ambient life. `theme.md` owns the UI tokens, and
-`~/.claude/skills/global/game-visual-direction.md` sets the bounds for both. The rules
+`game-studio/references/game-visual-direction.md` sets the bounds for both. The rules
 for each part are in the `aaa-game-director` skill, `art-direction.md`.
 
 `/aaa-game-director design` fills this doc (framework section 6). Each value is a

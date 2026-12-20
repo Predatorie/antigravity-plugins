@@ -28,4 +28,6 @@ These rules apply to every game project that ships, or will ship, on Steam, and 
 - Scripts and automated checks never open that gate; clear `SteamAppId` and `SteamGameId` before starting a build.
 - Test Steam features on a private password-protected beta branch with a developer account. Never build or push Steam depots automatically unless the user asks; debug and verify locally first. Reset test stats/leaderboards before launch; never reset a live leaderboard after launch.
 
+- A missing or corrupt packed audio file (`audio.gapk`) at startup must degrade gracefully to silent audio without crashing, and a signed profile that enters an unrecoverable tamper-locked state must present an explicit, localized in-game reset confirmation flow.
+
 Back each rule with a test or export check.

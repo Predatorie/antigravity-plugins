@@ -12,13 +12,13 @@ Core game and application development workflow with zero symlinks:
 * `game-build-isolation.md` and `game-audio` templates enforce compile-time Demo gating + `PEReader` binary metadata checks, variant-isolated `PackAudio` builds, MSBuild `<Exec>` shell-metacharacter validation, `audio.gapk` SHA-256 manifest verification, and HKDF-SHA256 key separation between saves and data manifests.
 * `store-pages.md` covers Steam store page HTML copy, unobstructed capsule/trailer cover composition (clear of Steam's centered Play overlay), deterministic frame-aligned localized `1920x1080` screenshots staged by slot (`by_slot/00_base_english/`, `01_<shot>/`, ... with Steamworks language suffixes), Demo vs. Full store isolation, `{STEAM_APP_IMAGE}` preservation in localization JSONs, and EULA rules.
 * Writes `AGENTS.md`, `doc/notebook-brief.md` (Gemini Notebook), `doc/flow-brief.md` (Google Flow), and offers a **Style Anchor** stage using Antigravity's built-in `image-generator` (Nano Banana).
-* Always-on rules (`global-directives`, `engineering-standards`, `aaa-screen-quality-bar`, `no-secrets-in-git`, `reveal-user-files`, `terse`, `writing`, `definition-of-done`), `model_decision` and `glob` rules (`named-values`, `code-comments`, `pixel-art-pipeline`, `game-build-isolation`, `visual-references`, `asset-sources`, `background-jobs`, `remote-data`, `redot-steam`, `redot-itch`, `store-pages`), and the `scout` and `code-reviewer` subagents.
+* Always-on universal guardrails (`global-directives`, `engineering-standards`, `no-secrets-in-git`, `reveal-user-files`, `writing` [merged terse + ASD-STE100], `definition-of-done`), on-demand `model_decision` and `glob` rules (`aaa-screen-quality-bar`, `in-game-text`, `named-values`, `code-comments`, `pixel-art-pipeline`, `game-build-isolation`, `visual-references`, `asset-sources`, `background-jobs`, `remote-data`, `redot-steam`, `redot-itch`, `store-pages`), migrated self-contained studio `references/` (`ui-design-direction`, `game-visual-direction`, `dotnet-game-builds`, `controller-support`, `dotnet-game-audio`, `redot-steam-guide`), and the `scout` and `code-reviewer` subagents.
 
-### 2. `opengame` (Toggle On for Browser Games)
-36 OpenGame browser-game and game-jam skills (deploy, capture, audio, lighting, look, performance, verification, trailers, montages). Toggle off in **Skills & Customizations** when working on desktop games.
+### 2. `opengame` (Disabled by Default — Toggle On for Browser Games)
+36 OpenGame browser-game and game-jam skills (deploy, capture, audio, lighting, look, performance, verification, trailers, montages). Ships with `"disabled": true` in `plugin.json`; toggle on in **Skills & Customizations** (or `config.json`) when working on browser games.
 
-### 3. `design-craft` (Toggle On for Web & UI Polish)
-10 curated frontend art direction, anti-AI-slop review, UI design engineering, mobile/browser polish, and motion choreography skills (useful for `angliallc.com` and browser-game UI):
+### 3. `design-craft` (Disabled by Default — Toggle On for Web & UI Polish)
+10 curated frontend art direction, anti-AI-slop review, UI design engineering, mobile/browser polish, and motion choreography skills (for websites and browser-game UI). Ships with `"disabled": true` in `plugin.json`; toggle on in **Skills & Customizations** (or `config.json`) when needed:
 * `design-taste-frontend` ([Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill))
 * `unslop` ([heydamir/unslop](https://github.com/heydamir/unslop))
 * `motion-design` ([LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill))

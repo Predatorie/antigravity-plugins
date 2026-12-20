@@ -46,11 +46,11 @@ Review branch changes with a **new, independent subagent** so the authoring cont
    - **Scheduled 10-PR cadence (before `gh pr create`):**
      - Linux / macOS / Git Bash:
        ```bash
-       bash ~/.gemini/config/synced-plugins/game-studio/skills/security-review/scripts/security-cadence.sh --check
+       bash <synced-plugins>/game-studio/skills/security-review/scripts/security-cadence.sh --check   # default: ~/.gemini/config/synced-plugins
        ```
      - Windows PowerShell (PowerShell does not expand `~` for external executables):
        ```powershell
-       & 'C:\Program Files\Git\bin\bash.exe' "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\security-review\scripts\security-cadence.sh" --check
+       & 'C:\Program Files\Git\bin\bash.exe' '<synced-plugins>\game-studio\skills\security-review\scripts\security-cadence.sh' --check   # default: $env:USERPROFILE\.gemini\config\synced-plugins
        ```
      Always inspect stdout for `DUE:` vs `OK:` (`--check` exits `0` for both unless `--fail-if-due` is passed). When `DUE:`, run `/security-review` over `<baseline>..<default-branch>` and record it with `--record`.
 

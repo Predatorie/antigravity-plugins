@@ -51,7 +51,7 @@ All of Native C++, plus: native / managed split (which types live on which side 
 Supported host versions and their compatibility window · host SDK surface used (per-host: which assemblies, headers, entry points) · host lifetime contract (startup / shutdown hooks, recovery from host crash) · sandbox / exception boundary at the host edge · panel / dialog patterns dictated by the host · host versioning policy for breaking changes.
 
 **UI-bearing projects** (orthogonal — applies to any shape with a UI, games included):
-Read `~/.claude/skills/global/ui-design-direction.md` before the UI/UX round. Probe: which platform column applies · which rules this project deviates from, and why (the Surfaces rule takes no deviation; for a game, read `~/.claude/skills/global/game-visual-direction.md`, which replaces Surfaces) · theme needs (dark only, or dark plus light, high-contrast) · the screens that need distinct loading / empty / error states. Every answer feeds the `### Design direction` block in SPEC.md.
+Read `game-studio/references/ui-design-direction.md` before the UI/UX round. Probe: which platform column applies · which rules this project deviates from, and why (the Surfaces rule takes no deviation; for a game, read `game-studio/references/game-visual-direction.md`, which replaces Surfaces) · theme needs (dark only, or dark plus light, high-contrast) · the screens that need distinct loading / empty / error states. Every answer feeds the `### Design direction` block in SPEC.md.
 
 **Other shapes that may need their own drill-down** (no inline checklist — use the round budget to probe if relevant): web / SaaS, mobile, embedded, ML / data pipeline, CLI tool, library / SDK with no UI. For these, the standard buckets are usually sufficient.
 

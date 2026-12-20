@@ -23,9 +23,9 @@ project to use it there; it has no game code in it.
   and the GodotSteam extension singleton `Steam` is loaded. Anything else is
   offline. A debug build, and a release build the Steam client did not
   launch for its app id, never start Steam (`NativeSteamBackend.start`; the
-  rule is in `~/.claude/rules/game-build-isolation.md`). Test Steam with the
+  rule is in `game-studio/rules/game-build-isolation.md`). Test Steam with the
   release build on a private Steam test branch, or locally under app 480
-  ("Check a build with app 480" in `~/.claude/skills/global/redot-steam.md`).
+  ("Check a build with app 480" in `game-studio/skills/redot-steam/references/redot-steam-guide.md`).
 - No local ledger. Steam in offline mode caches unlocks for the signed-in account
   and sends them later. While online, an unlock Steam refuses (stats not loaded
   yet, or no such API name) and a failed store are tried again every 10 seconds
@@ -60,8 +60,7 @@ The native backend calls the GodotSteam 4.21 API (`steamInitEx`,
 `uploadLeaderboardScore`, `setRichPresence`, `clearRichPresence`,
 `steamShutdown`, and the signals `leaderboard_find_result` and
 `leaderboard_score_uploaded`). The extension itself is not in this folder. It is built from
-pinned source per platform, as `~/.claude/skills/global/redot-steam.md` says
-(`global/redot-steam.md` in the claude-skills repo). The project's
+pinned source per platform, as `game-studio/skills/redot-steam/references/redot-steam-guide.md` says. The project's
 `doc/steam.md` records the pins its libraries were built from.
 
 ## Cloud saves

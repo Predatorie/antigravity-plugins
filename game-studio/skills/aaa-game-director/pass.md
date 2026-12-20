@@ -46,7 +46,7 @@ invoking the skill), state the team and ask once before step 4.
   with a crop or a number.
 - **Builders**: one agent per batch of 5-8 polish items, with the items, the
   art bible, `theme.md` and the files it may touch. Builders verify with the
-  build and the tests in the main loop (`global/delegation.md`).
+  build and the tests in the main loop (per `global-directives.md`).
 - With no agents available, score from the captures alone, before reading
   the code, and say at the top of `rubric.md` that the reviews share one
   context.
@@ -60,7 +60,7 @@ invoking the skill), state the team and ask once before step 4.
    ask the user to commit or stash. Create `feature/mg/aaa-pass-<date>` (with the
    same `-2` suffix as the pass folder) from the default branch, after a
    pull. Run the project's build command (the one
-   its CLAUDE.md or README names; for a script engine with none, the export it
+   its AGENTS.md or README names; for a script engine with none, the export it
    ships) and the full test suite. When either fails, stop and report the
    failures as pre-existing, with the log. When a failure comes only from this
    machine's OS (a tool of another platform), say so and ask the user once
@@ -87,7 +87,7 @@ invoking the skill), state the team and ask once before step 4.
    `references.md`: for each, links (Game UI Database, press kits, store
    pages) and the traits to learn for each area. Each trait cites a source
    you read, or is marked not verified. Never commit their images, and never copy their names, labels or
-   content (`global/rules/visual-references.md`).
+   content (`game-studio/rules/visual-references.md`).
 6. **Role reviews.** Run the reviewers on the baseline. Merge their items
    into `polish-list.md`, ranked by player impact: what the player sees
    most, the first minutes, and every 0 score first. Each item names its
@@ -159,11 +159,11 @@ invoking the skill), state the team and ask once before step 4.
 - New effects get their toggle or slider (when the settings screen has no
   room, the toggle joins the nearest group, or goes on the asks list). When
   the game supports a pad, new screens pass the pad audit and `pad_scan.py`
-  (`global/rules/controller-support.md`); a game whose spec, CLAUDE.md or
+  (`game-studio/references/controller-support.md`); a game whose spec, AGENTS.md or
   store page says mouse and keyboard only gets no controller finding; focus loss
-  pauses with no menu (`global/rules/game-pause.md`).
+  pauses with no menu (`game-studio/references/game-pause.md`).
 - The art reviewer checks each change against
-  `global/rules/visual-references.md`; a name, label or object copied from a
+  `game-studio/rules/visual-references.md`; a name, label or object copied from a
   reference game is removed.
 - When a capture state cannot be reached, mark it "not captured" with the
   reason; never fill the hole with a guess.

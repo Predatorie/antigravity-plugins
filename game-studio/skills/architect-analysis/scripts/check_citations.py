@@ -46,6 +46,7 @@ EXIT_OK = 0
 EXIT_BAD = 1
 EXIT_USAGE = 2
 LINE_READ_CHUNK_BYTES = 65536
+IO_REPARSE_TAG_MOUNT_POINT = 0xA0000003
 
 STATUS_GOOD = "good"
 STATUS_BAD = "bad"
@@ -100,7 +101,14 @@ def _is_link_or_junction(path: str) -> bool:
     if os.path.islink(path):
         return True
     is_junction = getattr(os.path, "isjunction", None)
-    return bool(is_junction and is_junction(path))
+    if is_junction is not None:
+        return bool(is_junction(path))
+    if os.name == "nt":
+        try:
+            return getattr(os.lstat(path), "st_reparse_tag", 0) == IO_REPARSE_TAG_MOUNT_POINT
+        except OSError:
+            return False
+    return False
 
 
 def on_disk(root: str, path: str) -> tuple[str | None, bool, bool]:

@@ -7,11 +7,6 @@ read its doc. Read the doc before you act, not after.
 
 - **Spec.** Before you plan or build a feature, read `{{DOCROOT}}/spec.md`. It is the
   contract for scope, non-goals and success criteria. Made by `/spec-interview`.
-- **Definition of done.** When you write a plan, give each task and each phase an
-  `Expected:` line: the behavior that a player or a test sees when it works. When you
-  finish the task or phase, add an `Actual:` line under it in the plan: the behavior
-  you saw, and the test, command or play run that showed it. The task or phase is done
-  only when Actual meets Expected. When it does not, keep it open and write what differs.
 - **Architecture.** Before you add a system, a project or a dependency, read
   `{{DOCROOT}}/architecture.md`. It sets the tech stack, structure, patterns and build rules.
 - **Named values.** Code has no magic numbers and no magic strings. Before you write a
@@ -26,8 +21,9 @@ read its doc. Read the doc before you act, not after.
   code, read `{{DOCROOT}}/copyright_ip.md`.
 - **Localization.** Before you add or change player-facing text, read
   `{{DOCROOT}}/localization.md`.
-- **Humanize.** Run `/humanize` on each player-facing text you add or change, in the
-  game or in a doc, before you commit it. Fix each tell it finds.
+- **Humanize.** Run `/humanize` on all new or changed player-facing in-game text
+  (strings tables, UI labels, dialogue, tutorials, coach marks, tooltips, lore, and
+  in-game errors) before committing. Skip PR comments and non-in-game technical docs.
 - **Error handling.** Before you write code that can fail (file, save, network, asset
   load), read `{{DOCROOT}}/error-handling.md`.
 - **Testing.** Before you add or change behavior, read `{{DOCROOT}}/testing.md`. It sets

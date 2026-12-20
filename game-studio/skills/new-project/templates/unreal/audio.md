@@ -25,7 +25,7 @@ audio stays packed unless one of these lets it out:
 Before each upload to Steam, run the release check on the export folder:
 
 ```
-bash ~/.claude/skills/game-audio/scripts/check-no-loose-audio.sh <export folder>
+bash <synced-plugins>/game-studio/skills/game-audio/scripts/check-no-loose-audio.sh <export folder>
 ```
 
 It fails on any audio file outside the engine's archive (`.wav`, `.ogg`, `.mp3` and

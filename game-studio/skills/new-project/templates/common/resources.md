@@ -7,8 +7,8 @@ before use, and record it in the asset log in `copyright_ip.md`.
 
 | Source | Linux | macOS | Windows |
 | --- | --- | --- | --- |
-| Paid assets drive | `/run/media/mallen/1TB/_paid assets/` | Open: path not recorded | Open: path not recorded |
-| itch.io purchases (itch app) | `/home/mallen/.var/app/io.itch.itch/config/itch/apps/` | Open: path not recorded | Open: path not recorded |
+| Paid assets drive | `<set local paid assets drive path for this machine>` | Open: path not recorded | Open: path not recorded |
+| itch.io purchases (itch app) | `<set local itch app folder for this machine>` | Open: path not recorded | Open: path not recorded |
 
 ## Paid memberships
 

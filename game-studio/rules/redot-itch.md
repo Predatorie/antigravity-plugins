@@ -1,40 +1,21 @@
 ---
-trigger: glob
-globs: "**/project.godot, **/export_presets.cfg"
+trigger: model_decision
+description: Apply when building, exporting, or releasing a Redot Game Jam or itch.io build.
 ---
 
 ## Redot Builds for itch.io Go Up as a Zip
 
-This applies to a Redot game that ships on itch.io: its plan, README or store
-docs name itch.io as a store. A game that ships only elsewhere, such as an
-OpenGame jam entry with its own deploy and preview flow, follows its own plan
-for previews and browser checks, and this rule does not apply to it.
+This applies only to a Redot game whose plan, README, or store docs name itch.io as a target (for example a Redot Game Jam entry). Full desktop games target Steam only (`store-pages.md`). A browser game with its own deploy flow follows its own plan and this rule does not apply to it.
 
-Mick uploads each itch.io build of a Redot game by hand, as a zip file, on the
-game's itch.io edit page. Do not install butler, ask Mick to run `butler login`, or
-push a build to itch.io.
+The creator uploads each itch.io build of a Redot game by hand as a zip file on the game's itch.io edit page. Do not install `butler`, ask the user to run `butler login`, or push a build to itch.io.
 
-- **Make the zips in the export script.** After a good export, the project's export
-  script writes one zip for each itch.io build, in `builds/`:
-  `<Game>-web.zip` and `<Game>-windows.zip` (plus `-macos` and `-linux` when the game
-  ships them).
-- **Web zip:** zip the files of the Web export folder, not the folder, so
-  `index.html` is at the root of the zip. itch.io looks for `index.html` there. Use
-  a Web preset with thread support off, so the game needs no
-  `SharedArrayBuffer` headers on itch.io.
-- **Check each zip:** it holds `index.html` at its root (Web), holds no `.import`
-  file, and passes the loose-audio check of its folder before it is zipped.
-- **Hand over:** report the full path of each zip, and the itch.io settings the
-  Web build needs (kind of project HTML, "This file will be played in the browser",
-  and the viewport size). Then Mick uploads it.
-- **Play test in the Redot app.** During development, the game is play tested in
-  the Redot app, not in a browser and not on itch.io. Plan no upload and no browser
-  check before the release phase.
-- **Browser check at release only:** before Mick uploads, serve the Web export
-  folder on `127.0.0.1` and play it in Chrome and Firefox. A headless boot proves
-  the package, not the page.
+**In a plan or milestone:**
+- Do not add a task to push, publish, or upload a build to itch.io during development. A release milestone may include a step to produce the uploadable zip file locally.
+- For play testing during development, test in the Redot desktop app or serve the exported web folder on localhost (for example `python3 -m http.server`). Do not upload test builds to itch.io.
 
-Example, 2026-11-20: in TaxonomyExe, the Phase 1 plan said to push the build to
-itch.io on day 1, and the session asked Mick to install butler and test in Chrome.
-Mick uploads a zip for every Redot project, play tests in the Redot app, and
-uploads only at release.
+**When preparing a release for itch.io:**
+- For Web exports, keep **thread support off** in the export preset so itch.io embeds do not require `SharedArrayBuffer` / COOP+COEP headers.
+- Run `<synced-plugins>/game-studio/skills/game-audio/scripts/check-no-loose-audio.sh <export dir>` and verify the export folder has no `.import` cache, no `steam_appid.txt`, and no loose debug files.
+- Test a Web export locally on localhost in Chrome or Firefox before zipping.
+- Zip the export with `index.html` at the zip root (Web) or the executable and `.pck` at the zip root (desktop).
+- Hand the zip path to the user along with the required itch.io Web settings (Kind of project: **HTML**, check **"This file will be played in the browser"**, and the game's viewport dimensions).

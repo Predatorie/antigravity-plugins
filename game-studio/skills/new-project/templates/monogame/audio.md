@@ -5,9 +5,9 @@
 ## Read first
 
 Before you add, change or ship sound or music, or look into a music stutter or a loop
-gap, read `~/.claude/skills/global/dotnet-game-audio.md`. It sets the packing and
+gap, read `game-studio/skills/game-audio/references/dotnet-game-audio.md`. It sets the packing and
 playback design and names the reference project. For a Defender warning about an audio
-decoder, read `~/.claude/skills/global/dotnet-game-builds.md` first.
+decoder, read `game-studio/references/dotnet-game-builds.md` first.
 
 ## Audio code
 
@@ -15,7 +15,7 @@ decoder, read `~/.claude/skills/global/dotnet-game-builds.md` first.
 the music encoder, the decoder and the players. `/game-audio check` compares the game's copy
 with the templates later. Music sources go in `content/music-src/` as WAV, tracked with Git
 LFS; the build encodes them with `oggenc -q 6`, so every machine needs `oggenc` on PATH
-(`~/.claude/skills/global/dotnet-game-audio.md` has the install line per platform).
+(`game-studio/skills/game-audio/references/dotnet-game-audio.md` has the install line per platform).
 
 The `audio-guard.sh` hook denies `MediaPlayer`/`Song` playback, the byte-shift decode that
 Defender matched, audio copied to the output, and loads from loose audio files. Its message

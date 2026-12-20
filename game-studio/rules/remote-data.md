@@ -13,5 +13,4 @@ Add a test that feeds a reply with `../x` or an absolute path, and that fails
 without the check.
 
 Example, 2026-11-16: `localize/scripts/fetch_market.py` named each `apps/<id>.json`
-from a SteamSpy id with no check, so a bad reply could write outside `--out` (PR
-#175).
+from a SteamSpy id with no check, so a bad reply could write outside `--out`.
