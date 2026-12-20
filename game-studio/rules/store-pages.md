@@ -1,6 +1,6 @@
 ---
 trigger: model_decision
-description: Apply when drafting, editing, localizing, or preparing assets (copy, capsules, screenshots, trailers, trailer covers, GIFs, or localization JSON) for a Steam store page or a Game Jam itch.io page.
+description: Apply when drafting, editing, localizing, or preparing assets (copy, announcements, capsules, screenshots, trailers, trailer covers, GIFs, or localization JSON/CSV) for a Steam store page, Steam update announcement, or a Game Jam itch.io page.
 ---
 
 ## Store Page Copy Goes in an HTML File
@@ -35,3 +35,8 @@ Report the file's full path when the copy is ready.
 - **Strict Demo vs. Full store isolation:** Never include Full-only acts, bosses, endgame modes, trophy counts, or features in Demo screenshots, Demo GIFs, Demo trailers, or Demo store copy.
 - **Store localization JSON & inline GIFs:** When translating Steam's exported store localization JSON (`storepage_*_all.json`), keep every `{STEAM_APP_IMAGE}` token intact across all languages so inline GIFs render in every locale. Use Steam's **Localized Image Groups** under **Upload Custom Images** if shipping per-language GIFs.
 - **Standalone EULA:** Single-player games with no custom legal agreement do not require a custom EULA; select **My game does not include any End User License Agreements** on both the Full and Demo apps.
+
+## Steam Update Announcements
+
+- **Reuse artwork already stored on Steam:** Do not re-create announcement cover (`800x450`) or header (`1920x622`) images for an update announcement when usable artwork is already stored in the app's Steamworks media library. Generate new announcement images only when the user explicitly asks for new artwork or when no announcement artwork exists on Steam yet.
+- **Localization CSV and field limits:** Provide the Steamworks Localization Import CSV (`language,body,subtitle,summary,title` matching Steam's exported template) alongside the HTML backup, keeping `title <= 80`, `subtitle <= 120`, and `summary <= 180` characters in every language.
