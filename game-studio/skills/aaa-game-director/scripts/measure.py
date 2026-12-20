@@ -10,7 +10,7 @@ Usage:
                       [--timeout S]
 
 greyscale writes a sheet of the capture, its greyscale and a blurred greyscale side by
-side, for the greyscale test of global/game-visual-direction.md. It judges nothing.
+side, for the greyscale test of game-studio/references/game-visual-direction.md. It judges nothing.
 
 contrast finds the glyph colour in the fore box (text, an icon, a sprite): the mean of
 the GLYPH_SHARE of its pixels that differ most in luminance from the back box, so the

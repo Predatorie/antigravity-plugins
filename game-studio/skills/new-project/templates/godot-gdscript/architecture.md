@@ -19,7 +19,7 @@ Test each exported build on its platform before a release; an editor run is not 
 
 A Redot game here ships on Steam. Set up the Steam layer, its export presets and
 `{{DOCROOT}}/steam.md` with `/redot-steam new` (the procedure is in
-`~/.claude/skills/global/redot-steam.md`); a game that is not on Steam says so in
+`game-studio/skills/redot-steam/references/redot-steam-guide.md`); a game that is not on Steam says so in
 `{{DOCROOT}}/steam.md`.
 
 ## Structure

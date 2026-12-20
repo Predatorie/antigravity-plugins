@@ -11,7 +11,7 @@ description: >-
 
 # redot-steam
 
-`~/.claude/skills/global/redot-steam.md` owns the procedure: the pinned build,
+`game-studio/skills/redot-steam/references/redot-steam-guide.md` owns the procedure: the pinned build,
 the presets, the optional app 480 check and the Steam API notes. Read it before any
 mode. This skill carries the two things the doc cannot:
 
@@ -30,7 +30,7 @@ the project's `doc/steam.md` says the game is not on Steam, say so and stop.
 
 ## new
 
-1. Read the project's `project.godot`, `export_presets.cfg` and `CLAUDE.md`. On
+1. Read the project's `project.godot`, `export_presets.cfg` and `AGENTS.md`. On
    the default branch, create `feature/mg/steam-layer` first.
 2. Copy `templates/addons/steam_bridge/` into the project's `addons/`. When the
    project has neither a `Log` autoload nor one static `class_name Log` with
@@ -60,13 +60,13 @@ without a checked build.
 2. For each finding, name the doc section that fixes it. For a bridge script
    that differs from the template, show the diff, then say which side should
    change: a fix made in the game goes back into the template, on a
-   claude-skills branch, so every game gets it.
+   synced-plugins branch, so every game gets it.
 3. Report the findings. Change nothing until the developer says which to fix.
 
 ## release-check <export dir>
 
-1. Test the checker first: `REDOT_STEAM_TESTS=1 bash ~/.claude/skills/tests/redot-steam.test.sh`.
-   It must print `all redot-steam checks passed`. The claude-skills commits skip it, so
+1. Test the checker first: `REDOT_STEAM_TESTS=1 bash <synced-plugins>/game-studio/skills/redot-steam/tests/redot-steam.test.sh`.
+   It must print `all redot-steam checks passed`. The synced-plugins commits skip it, so
    this is where it runs. When it fails, stop: the check below cannot be trusted.
 2. Run `bash <skill-folder>/scripts/check-steam.sh <project> --release --export <export dir>`.
    It adds a real app id (not 0, not 480), a GodotSteam release library and the
@@ -81,7 +81,7 @@ without a checked build.
    only a release check of a project with a macOS preset; otherwise it is
    noted.
 3. Run the loose-audio check on the same folder:
-   `bash ~/.claude/skills/game-audio/scripts/check-no-loose-audio.sh <export dir>`.
+   `bash <synced-plugins>/game-studio/skills/game-audio/scripts/check-no-loose-audio.sh <export dir>`.
 4. Walk the doc's "Release checklist" for the items a script cannot see: the
    Steam test-branch check per platform, the credits screen and the Steam ID
    log check.

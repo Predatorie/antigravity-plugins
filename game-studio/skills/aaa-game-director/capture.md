@@ -25,9 +25,9 @@ The contract is the same for every engine:
   the polish list.
 - **Ends by itself.** After the last shot it prints `# done` and exits 0.
 - **Safe.** It never starts Steam, and it reads and writes its own save,
-  settings and log folder (`global/rules/game-build-isolation.md`). The run
+  settings and log folder (`game-studio/rules/game-build-isolation.md`). The run
   clears `SteamAppId` and `SteamGameId`, takes stdin from `/dev/null`, and
-  has a time limit (`global/rules/background-jobs.md`).
+  has a time limit (`game-studio/rules/background-jobs.md`).
 - **Named states.** The shot names are the screen and state names of the
   pass's shot list: `title` (the first screen with the game's name),
   `play-start`, `play-busy`, `pause`, `settings`, `results`, plus one for

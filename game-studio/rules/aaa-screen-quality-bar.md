@@ -1,5 +1,6 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: Apply when creating, reviewing, or refactoring any game screen, menu, HUD, coach mark, or game UI asset in a game project.
 ---
 
 # AAA Screen Quality Bar (All Game Projects)
@@ -12,7 +13,7 @@ Every existing and newly created screen in a game project (Title, Main Menu, Map
 4. **Console-Grade Input Everywhere:** Full mouse hover + click-on-release alongside keyboard and gamepad navigation, `0.15 s` entry press guard against carried-over presses, and clear device-appropriate prompts inside the 90% title-safe area.
 5. **Theme Doc Is the Single Source of Truth:** Save and log every design, color, font, frame, effect, or layout change in `docs/theme.md` (`Registered screens and changes`) to keep one cohesive visual standard across the entire game.
 6. **Natural Alternating Walk Cycles (No Skipping):** Walk/run strips show true alternating left-leg and right-leg forward strides (never repeating the same leg forward twice in a row).
-7. **Measured-Text Containers & Minimum Readable Font Floor (Zero Overflow):** Size every button, tab, badge, tooltip, and card from measured text (`MeasureWidth + padding`) using the viewport-scaled text unit (`>= 20 px` at 1080p, never tiny `scale = 1` body/description text). Text breaking out of any button or panel is a hard fail.
+7. **Measured-Text Containers & Minimum Readable Font Floor (Zero Overflow):** Size every button, tab, badge, tooltip, and card from measured text (`MeasureWidth + padding`) using the viewport-scaled text unit (`>= 20 px` at 1080p for body text; `>= 36 px` PC or `>= 52 px` console at 1080p for large display/heading contrast thresholds, never tiny `scale = 1` body/description text). Text breaking out of any button or panel is a hard fail.
 8. **AAA Gate on Every New or Refactored Screen:** Verify every newly created or refactored screen with an `/aaa-game-director` + `/opengame-quality-bar` pass on real captured screenshots before sign-off.
 9. **Contextual Coach Marks for First-Time Players (Settings-Toggleable):** Every game includes contextual, non-blocking coach marks to onboard first-time players:
    - **Anchored, Non-Blocking Hints First:** Use compact callouts anchored to the relevant world interactable (callout pointer + short title + concise action line + dynamic device-appropriate input glyph) or HUD/UI control (directional arrow + target spotlight highlight + concise 1-2 line instruction). Trigger on first relevant encounter, clear automatically once the player completes the action, and persist seen state so hints do not repeat endlessly.

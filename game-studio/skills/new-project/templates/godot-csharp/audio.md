@@ -4,11 +4,11 @@
 
 ## Read first
 
-`~/.claude/skills/global/dotnet-game-audio.md` records the audio lessons from the user's
+`game-studio/skills/game-audio/references/dotnet-game-audio.md` records the audio lessons from the user's
 MonoGame games. Its playback code and its pack are MonoGame-specific: Godot packs audio
 itself (see "No loose audio" below). Its findings on loop seams and music changes are
 useful here. Read those before you design music playback.
-For a Defender warning, read `~/.claude/skills/global/dotnet-game-builds.md`.
+For a Defender warning, read `game-studio/references/dotnet-game-builds.md`.
 
 ## Project rules
 
@@ -34,7 +34,7 @@ the executable) at export, so audio stays packed unless one of these lets it out
 Before each upload to Steam, run the release check on the export folder:
 
 ```
-bash ~/.claude/skills/game-audio/scripts/check-no-loose-audio.sh <export folder>
+bash <synced-plugins>/game-studio/skills/game-audio/scripts/check-no-loose-audio.sh <export folder>
 ```
 
 It fails on any audio file outside the engine's archive (`.wav`, `.ogg`, `.mp3` and

@@ -2,7 +2,7 @@
 
 Read this from step 2 of [`SKILL.md`](SKILL.md), with the project's
 `theme.md`, the one owner of the game's UI look. Its structure comes from
-`~/.claude/skills/new-project/templates/common/theme.md`. Step 5 edits it in
+`game-studio/skills/new-project/templates/common/theme.md`. Step 5 edits it in
 place, and the reply shows the `theme.md` diff.
 
 - **Missing file, section or row.** Create a missing file from the template,

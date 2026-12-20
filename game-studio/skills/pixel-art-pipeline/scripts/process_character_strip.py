@@ -59,9 +59,9 @@ def find_aseprite_binary() -> str | None:
 
 def resolve_sibling_script(name: str) -> Path:
     sibling = SCRIPT_DIR / name
-    if sibling.exists():
-        return sibling
-    return Path("tools") / name
+    if not sibling.is_file():
+        raise FileNotFoundError(f"Required sibling script missing next to {SCRIPT_DIR}: {name}")
+    return sibling
 
 
 def apply_aseprite_outline(

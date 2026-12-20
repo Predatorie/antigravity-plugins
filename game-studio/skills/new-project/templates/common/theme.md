@@ -9,9 +9,9 @@ only when the user asks for that change, and log it under Registered screens and
 
 ## Baseline
 
-Follow `~/.claude/skills/global/ui-design-direction.md`, column **Game UI**. It sets the
+Follow `game-studio/references/ui-design-direction.md`, column **Game UI**. It sets the
 token, contrast, type, spacing, state and motion rules. In place of its Surfaces rule,
-follow `~/.claude/skills/global/game-visual-direction.md`: light and material allowed,
+follow `game-studio/references/game-visual-direction.md`: light and material allowed,
 the look of generated UI banned, readability first. This doc records only the
 project's own values and its deviations from that baseline.
 

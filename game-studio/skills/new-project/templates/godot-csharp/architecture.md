@@ -16,7 +16,7 @@ real code exists, run `/architect-analysis` to refresh this starter stub with a
 
 The C# build makes .NET assemblies, so the .NET lessons apply. Before you export,
 package or publish, or when you look into a Defender warning or a missing-assembly
-crash at start-up, read `~/.claude/skills/global/dotnet-game-builds.md`.
+crash at start-up, read `game-studio/references/dotnet-game-builds.md`.
 
 Export from the editor with one export preset per platform, kept in version control.
 Test each exported build on its platform before a release; an editor run is not proof.

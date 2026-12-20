@@ -1,12 +1,14 @@
-# Handoff - mick - 2026-12-17
-Sync the updated `game-studio` workflow across **macOS**, **Windows**, and **Linux**, including `/hand-animations` (on-demand 3D hand retargeting), the Steam store asset & slot-grouped localized screenshot rules (`store-pages.md`), proportional mount/vehicle scaling & per-frame foot grounding (`pixel-art-pipeline.md`), Steam/Demo build isolation and MSBuild hardening lessons, `/new-project` platform prompt and starter template upgrades, 90-degree side-profile PixMiniMax walk rules, `/architect-analysis`, `/code-review`, `/security-review`, and `/be-ambitious`.
+# Handoff - mick - 2026-12-20
+Sync the streamlined, pure-Antigravity `synced-plugins` audit cleanup across **macOS**, **Windows**, and **Linux**: leaner always-on universal guardrails, game-only rules moved to `model_decision`, `opengame` and `design-craft` disabled by default, all 8 missing legacy reference docs/scripts migrated into `game-studio/`, zero stale `~/.claude` or personal path leaks, and fixed `/new-project` `AGENTS.md` template.
 
 ## Resume here
 **Next step (AGENT ACTION ON MAC / WINDOWS FIRST):**
 1. Pull `~/.gemini/config/synced-plugins` (macOS/Linux) or `%USERPROFILE%\.gemini\config\synced-plugins` (Windows) and re-run `setup.sh` / `setup.ps1` (or clone if fresh).
 2. Remove any legacy machine-local duplicates (`aaa-screen-quality-bar.md`, `no-secrets-in-git.md`, `engineering-standards.md`, `pixel-art-asset-workflow.md`, `game-build-isolation.md`, local `code-review`/`security-review`/`code-reviewer`) so `synced-plugins/game-studio/` is the single owner.
 3. Run the verification block below (`test-security-cadence.sh`, `security-cadence.sh --check`, `pixel-art-pipeline` selftests, `check_citations.py --selftest`, and `dotnet test` on the `game-audio` template harness).
-4. In existing MonoGame repos on Mac/Windows, verify `.config/dotnet-tools.json` (`dotnet tool restore`) and `packages.lock.json` (`dotnet build -p:RestoreLockedMode=true`) when pulling recent `SendInTheClowns` changes. Note that `SendInTheClowns` is now **Windows and Linux only** (`macOS` dropped), and `/new-project` now asks for target platforms with **Windows and Linux** as the recommended default.
+4. Audit `~/.gemini/config/config.json` (`userSettings.globalPermissionGrants.allow`) on macOS/Windows and prune any one-off `curl` commands, direct-to-`main` pushes, dead file paths, or broad `cat`/`echo`/`cp` grants.
+5. Verify `opengame` and `design-craft` now default to off (`"disabled": true` in `plugin.json`; remove stale `enabled: true` overrides in `config.json` unless actively working on web/browser projects). If a local `redot-mcp` plugin exists and you are not working on Redot, set `"disabled": true` in its `plugin.json`.
+6. In existing MonoGame repos, verify `.config/dotnet-tools.json` (`dotnet tool restore`) and `packages.lock.json` (`dotnet build -p:RestoreLockedMode=true`), and pull updated project `AGENTS.md` / `docs/` where synced.
 
 ### macOS (Terminal, stock bash 3.2)
 ```bash
@@ -39,6 +41,8 @@ for s in snap_palette.py ldtk_surface_plan.py offset_mask.py generate_normals.py
   python3 ~/.gemini/config/synced-plugins/game-studio/skills/pixel-art-pipeline/scripts/$s --selftest
 done
 python3 ~/.gemini/config/synced-plugins/game-studio/skills/architect-analysis/scripts/check_citations.py --selftest
+bash -n ~/.gemini/config/synced-plugins/game-studio/skills/game-audio/scripts/audio-guard.sh
+REDOT_STEAM_TESTS=1 bash ~/.gemini/config/synced-plugins/game-studio/skills/redot-steam/tests/redot-steam.test.sh
 TMP_AUDIO=$(mktemp -d)
 cp -r ~/.gemini/config/synced-plugins/game-studio/skills/game-audio/templates/. "$TMP_AUDIO/"
 dotnet restore "$TMP_AUDIO/tests/Tests/Tests.csproj" --source https://api.nuget.org/v3/index.json
@@ -83,6 +87,8 @@ foreach ($s in "snap_palette.py","ldtk_surface_plan.py","offset_mask.py","genera
   python "$PixelScripts\$s" --selftest
 }
 python "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\architect-analysis\scripts\check_citations.py" --selftest
+& 'C:\Program Files\Git\bin\bash.exe' -n "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\game-audio\scripts\audio-guard.sh"
+$env:REDOT_STEAM_TESTS=1; & 'C:\Program Files\Git\bin\bash.exe' "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\redot-steam\tests\redot-steam.test.sh"; Remove-Item Env:REDOT_STEAM_TESTS
 $TmpAudio = Join-Path ([System.IO.Path]::GetTempPath()) ("game-audio-harness-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $TmpAudio | Out-Null
 Copy-Item -Recurse "$env:USERPROFILE\.gemini\config\synced-plugins\game-studio\skills\game-audio\templates\*" $TmpAudio
@@ -98,6 +104,12 @@ Confirm:
 - `code-reviewer` appears in available subagents.
 
 ## What I did this session
+- **Rule Audit Cleanup & Guardrail Separation (`2026-12-20`):**
+  - **Leaner `always_on` guardrails (6 rules in `game-studio` + `neon-orchestrator`):** Merged `terse.md` into `writing.md`, deduplicated `global-directives.md` vs `engineering-standards.md`, moved MonoGame/game specifics out of `engineering-standards.md` into `game-build-isolation.md`, moved `aaa-screen-quality-bar.md` and `redot-itch.md` to `model_decision`, and added `in-game-text.md` (`model_decision`) as the single owner for in-game `/humanize`.
+  - **Zero Claude/Codex coupling (all 8 missing files migrated):** Migrated `ui-design-direction.md`, `game-visual-direction.md`, `dotnet-game-builds.md`, `controller-support.md`, `dotnet-game-audio.md`, `audio-guard.sh`, `redot-steam-guide.md`, and `redot-steam.test.sh` (+ `lib.sh`) into `game-studio/` and rewrote all stale `~/.claude/...` and `CLAUDE.md` paths across skills and templates.
+  - **Cleaned personal paths & cross-project leaks:** Removed hardcoded `/Volumes/BORG`, `/Users/mickgeorge`, `/run/media/mallen`, `/home/mallen`, `TaxonomyExe`, and `file:///home/mallen/RiderProjects/TheFogBelow/...` URIs from shared rules, templates, and research docs.
+  - **Fixed `/new-project` template:** Removed duplicated `Definition of done` and aligned `/humanize` in `new-project/templates/AGENTS.md` to player-facing in-game text only.
+  - **Default-off heavy optional plugins:** Added `"disabled": true` to `opengame/plugin.json` and `design-craft/plugin.json` so they load only when toggled on; updated `game-studio/plugin.json` description.
 - **NB3 Pixel-Art Recipes & Seamless Tile Masking (`2026-12-17`):**
   - Added clean-room `game-studio/skills/pixel-art-pipeline/scripts/offset_mask.py` (with fail-closed `--selftest`) for half-tile rolling, lossless RGB `14%` cross seam masks, and `--unroll` restoration.
   - Added `game-studio/skills/pixel-art-pipeline/references/nb3-recipes.md` covering two-keyframe A->B `4:1 2K` attack/action in-betweens (zero PixelLab cost), color-anchored OpenGL normal prompts (`+X` pink, `-X` cyan, `+Y` mint green, `-Y` violet, `#8080FF` `+Z`) + emissive/roughness maps, seamless roll-and-mask tiles & `4x4` Dual-Grid autotiles, silhouette-locked palette swaps/demakes, 9-slice UI panels (`<= 22%` corners), 3-layer HUD bars, 5-layer aligned parallax, and optional `gemini-api` CLI (`v0.7.0+`) flags.
@@ -132,10 +144,11 @@ Confirm:
 - **Single owner per rule:** `game-build-isolation.md`, `engineering-standards.md`, and `pixel-art-pipeline.md` hold the studio defaults so both existing and newly scaffolded projects inherit them automatically on `git pull`.
 
 ## Files & pointers
-- Touched in this update (`2026-12-17`): `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/pixel-art-pipeline.md`, `game-studio/skills/pixel-art-pipeline/{SKILL.md,references/nb3-recipes.md,scripts/offset_mask.py}`, `game-studio/skills/hand-animations/SKILL.md`
+- Touched in this update (`2026-12-20`): `README.md`, `doc/handoffs/mick.md`, `opengame/plugin.json`, `design-craft/{plugin.json,skills/design-taste-frontend/references/gate.md}`, `game-studio/{plugin.json,agents/code-reviewer.md,rules/*,references/*,scripts/pad_scan.py,skills/**}`
+- Touched in the `2026-12-17` update: `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/pixel-art-pipeline.md`, `game-studio/skills/pixel-art-pipeline/{SKILL.md,references/nb3-recipes.md,scripts/offset_mask.py}`, `game-studio/skills/hand-animations/SKILL.md`
 - Touched in the `2026-12-16` update: `README.md`, `doc/handoffs/mick.md`, `game-studio/rules/{store-pages.md,pixel-art-pipeline.md}`
 - Touched in the `2026-12-15` update: `game-studio/rules/{game-build-isolation.md,engineering-standards.md}`, `game-studio/skills/game-audio/templates/{build/GameAudio.targets,tests/Tests/Tests.csproj}`, `game-studio/skills/new-project/{SKILL.md,templates/*/architecture.md,templates/common/error-handling.md,templates/common/logging.md}`, `game-studio/skills/pixel-art-pipeline/{SKILL.md,templates/monogame/build/GameShaders.targets}`
 - Start at: `doc/handoffs/mick.md` and `README.md`
 
 ---
-_Updated on 2026-12-17._
+_Updated on 2026-12-20._

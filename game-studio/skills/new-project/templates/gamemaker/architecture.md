@@ -79,6 +79,6 @@ IDE, not on disk, so the `.yyp` stays in step.
 - The Igor commands for VM and YYC run and package.
 - The save format (JSON text or buffer).
 - When the game ships on Steam: the one place that starts Steam, as
-  `~/.claude/rules/game-build-isolation.md` sets out. A Debug build never starts it, a
+  `game-studio/rules/game-build-isolation.md` sets out. A Debug build never starts it, a
   Release build starts it only when `SteamAppId` or `SteamGameId` matches its app id,
   and a check proves both. Settle it before Steam work.

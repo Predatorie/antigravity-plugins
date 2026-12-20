@@ -18,7 +18,7 @@ capture.
   each pillar, or the bible says why a screen leaves one out.
 - **Reference games.** 2-3 shipped games of the genre and the one trait to
   learn from each. Links and notes only, never their images, names or
-  content (`global/rules/visual-references.md`).
+  content (`game-studio/rules/visual-references.md`).
 - **Value and colour script.** For each area, level or screen group: the
   key hue, the value range, and the mood beat it serves. One identity
   colour; every other hue has a stated meaning. Check: the greyscale test

@@ -35,7 +35,7 @@ public static class OggEncoder
         "Install vorbis-tools: 'sudo dnf install vorbis-tools' (Fedora/Nobara), 'sudo apt install vorbis-tools' (Debian/Ubuntu), " +
         "'brew install vorbis-tools' (macOS). Windows has no vorbis-tools package in scoop or winget: download " +
         "oggenc2.88-1.3.7-x64.zip from https://www.rarewares.org/ogg-oggenc.php, check its SHA-256 against " +
-        "~/.claude/skills/global/dotnet-game-audio.md, rename oggenc2.exe to oggenc.exe and put its folder on PATH.";
+        "game-studio/skills/game-audio/references/dotnet-game-audio.md, rename oggenc2.exe to oggenc.exe and put its folder on PATH.";
 
     private static readonly byte[] LfsPointerBytes = "version https://git-lfs.github.com/spec/v1"u8.ToArray();
 

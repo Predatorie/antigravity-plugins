@@ -59,9 +59,9 @@ Cyberpunk 2077 and Marvel's Spider-Man 2.
    detail of the screen, and takes the whole-game rules from the framework.
 2. **Load the UI direction.** Before you write UI (section 4 of the
    framework, a screen spec or the theme), read:
-   - `~/.claude/skills/global/ui-design-direction.md`. Its tokens, contrast,
+   - `game-studio/references/ui-design-direction.md`. Its tokens, contrast,
      type, spacing, motion and game-UI platform rules are the baseline.
-   - `~/.claude/skills/global/game-visual-direction.md`. It replaces the
+   - `game-studio/references/game-visual-direction.md`. It replaces the
      Surfaces rule for games: light and material allowed, the look of
      generated UI banned, readability first.
    - The project's art bible, `art-bible.md` in `doc/` or `docs/` (an
@@ -100,7 +100,7 @@ Cyberpunk 2077 and Marvel's Spider-Man 2.
    request is for the theme only, edit `theme.md` in place as
    `theme-rules.md` says. When the spec has section 6, write the art bible:
    `art-bible.md` in `doc/` or `docs/`, created from
-   `~/.claude/skills/new-project/templates/common/art-bible.md` when it is
+   `game-studio/skills/new-project/templates/common/art-bible.md` when it is
    missing. When it exists, edit it in place, keep its recorded values, and
    ask before you change one.
 
