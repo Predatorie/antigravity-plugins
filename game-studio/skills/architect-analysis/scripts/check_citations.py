@@ -40,10 +40,12 @@ IN_BACKTICKS = re.compile(r"`([^`\n]+?):" + LINES + r"`")
 BARE = re.compile(r"(?<![\w./\\+#@~-])([\w./\\+#@~-]+):" + LINES + r"(?!\w|\.\d)")
 URL_SCHEME = re.compile(r"([A-Za-z][\w+.-]*):$")
 NOT_RELATIVE = "use a path relative to the root, with forward slashes"
+PATH_LEAVES_ROOT = "the path leaves the root"
 
 EXIT_OK = 0
 EXIT_BAD = 1
 EXIT_USAGE = 2
+LINE_READ_CHUNK_BYTES = 65536
 
 STATUS_GOOD = "good"
 STATUS_BAD = "bad"
@@ -63,9 +65,16 @@ def _check(condition: bool, message: str) -> None:
 def line_count(path: str) -> int:
     """Newline-ended lines, as an editor numbers them."""
     if path not in _line_counts:
+        count = 0
+        last_byte = b""
         with open(path, "rb") as f:
-            data = f.read()
-        _line_counts[path] = data.count(b"\n") + (1 if data and not data.endswith(b"\n") else 0)
+            while True:
+                chunk = f.read(LINE_READ_CHUNK_BYTES)
+                if not chunk:
+                    break
+                count += chunk.count(b"\n")
+                last_byte = chunk[-1:]
+        _line_counts[path] = count + (1 if last_byte and last_byte != b"\n" else 0)
     return _line_counts[path]
 
 
@@ -78,8 +87,24 @@ def listing(folder: str) -> list[str]:
     return _listings[folder]
 
 
-def on_disk(root: str, path: str) -> tuple[str | None, bool]:
-    """(the path as it is on disk or None, it has these letter cases)."""
+def _within_root(root: str, target: str) -> bool:
+    real_root = os.path.realpath(root)
+    real_target = os.path.realpath(target)
+    try:
+        return os.path.commonpath([real_root, real_target]) == real_root
+    except ValueError:
+        return False
+
+
+def _is_link_or_junction(path: str) -> bool:
+    if os.path.islink(path):
+        return True
+    is_junction = getattr(os.path, "isjunction", None)
+    return bool(is_junction and is_junction(path))
+
+
+def on_disk(root: str, path: str) -> tuple[str | None, bool, bool]:
+    """(the path as it is on disk or None, it has these letter cases, escaped via symlink)."""
     exact = True
     here = root
     for part in path.split("/"):
@@ -88,10 +113,14 @@ def on_disk(root: str, path: str) -> tuple[str | None, bool]:
             exact = False
             match = [n for n in names if n.lower() == part.lower()]
             if not match:
-                return None, False
+                return None, False, False
             part = match[0]
         here = os.path.join(here, part)
-    return here, exact
+        if _is_link_or_junction(here):
+            return None, False, True
+    if not _within_root(root, here):
+        return None, False, True
+    return here, exact, False
 
 
 def relative(path: str) -> str:
@@ -111,8 +140,10 @@ def judge(root: str, path: str, lines: str) -> tuple[str, str]:
         return STATUS_BAD, NOT_RELATIVE
     path = relative(path)
     if ".." in path.split("/"):
-        return STATUS_BAD, "the path leaves the root"
-    found, exact = on_disk(root, path)
+        return STATUS_BAD, PATH_LEAVES_ROOT
+    found, exact, escaped = on_disk(root, path)
+    if escaped:
+        return STATUS_BAD, PATH_LEAVES_ROOT
     if found is None or not os.path.isfile(found):
         # With no "/" the token can be a host, a package or a folder name.
         return (STATUS_BAD, "no such file") if "/" in path else (STATUS_SKIP, "")
@@ -137,9 +168,10 @@ def citations(text: str, root: str):
     found: list[tuple[int, str, str, str]] = []
 
     def take(match: re.Match[str]) -> str:
-        # Only a path that is on disk can hold a space. Any other span, such
-        # as prose that ends on a citation, is left to BARE.
-        if on_disk(root, relative(match.group(1)))[0] is None:
+        # Only a path that is on disk (or a blocked symlink) can hold a space.
+        # Any other span, such as prose that ends on a citation, is left to BARE.
+        disk_path, _, escaped = on_disk(root, relative(match.group(1)))
+        if disk_path is None and not escaped:
             return match.group(0)
         found.append((match.start(), match.group(0)[1:-1], match.group(1), match.group(2)))
         return " " * len(match.group(0))
@@ -313,6 +345,44 @@ def run_selftest() -> int:
                 _check("1 citations, 1 bad, 0 not checked" in out, f"Unexpected unreadable summary:\n{out}")
         finally:
             os.chmod(locked_file, 0o600)
+
+        # Chunk-boundary line_count regression test (> LINE_READ_CHUNK_BYTES, no trailing newline)
+        chunk_file = root / "chunked.txt"
+        chunk_lines = 4000
+        chunk_payload = ("0123456789abcdef0123456789abcdef\n" * (chunk_lines - 1)) + "final_line_no_lf"
+        _check(len(chunk_payload.encode("utf-8")) > LINE_READ_CHUNK_BYTES, "Chunk fixture must exceed one chunk")
+        chunk_file.write_text(chunk_payload, encoding="utf-8")
+        _check(line_count(str(chunk_file)) == chunk_lines, f"Expected {chunk_lines} lines in chunked.txt")
+
+        # Symlink escape checks (file symlink, parent-dir symlink, and dangling symlink)
+        sym_root = tmp / "sym_root"
+        (sym_root / "sub").mkdir(parents=True)
+        outside_dir = tmp / "outside_dir"
+        outside_dir.mkdir()
+        outside_file = outside_dir / "secret.txt"
+        outside_file.write_text("line1\nline2\nline3\n", encoding="utf-8")
+        symlinks_created = False
+        try:
+            os.symlink(outside_file, sym_root / "sub" / "leak.txt")
+            os.symlink(outside_dir, sym_root / "ext")
+            os.symlink(tmp / "does_not_exist.txt", sym_root / "sub" / "dangling.txt")
+            symlinks_created = True
+        except (OSError, NotImplementedError):
+            # Only Windows without Developer Mode / SeCreateSymbolicLinkPrivilege may skip symlink creation.
+            if os.name != "nt":
+                raise
+        if symlinks_created:
+            sym_doc = tmp / "sym.md"
+            sym_doc.write_text(
+                "See sub/leak.txt:1, ext/secret.txt:1, and sub/dangling.txt:1.\n",
+                encoding="utf-8",
+            )
+            rc, out, _ = _run_main_captured(["check_citations.py", str(sym_doc), str(sym_root)])
+            _check(rc == EXIT_BAD, f"Expected symlink escape exit 1, got {rc}")
+            _check(f"sub/leak.txt:1: {PATH_LEAVES_ROOT}" in out, f"Missing file symlink diagnostic:\n{out}")
+            _check(f"ext/secret.txt:1: {PATH_LEAVES_ROOT}" in out, f"Missing dir symlink diagnostic:\n{out}")
+            _check(f"sub/dangling.txt:1: {PATH_LEAVES_ROOT}" in out, f"Missing dangling symlink diagnostic:\n{out}")
+            _check("3 citations, 3 bad, 0 not checked" in out, f"Unexpected symlink summary:\n{out}")
 
     print("CHECK_CITATIONS_SELFTEST_OK")
     return EXIT_OK

@@ -25,26 +25,41 @@ Keep Handcraft in a user-local cache outside your game repo. Cone-mode sparse ch
 ### Linux & macOS
 ```bash
 HC_CACHE="${HOME}/.cache/handcraft"
+HC_COMMIT="af2c578e6489afe88bf5dcc092a5da5cac11be68"
 if [ ! -d "${HC_CACHE}/.git" ]; then
-  git clone --depth 1 --filter=blob:none --sparse https://github.com/kevintngo/handcraft.git "${HC_CACHE}"
+  mkdir -p "${HC_CACHE}"
+  git -C "${HC_CACHE}" init -q
+  git -C "${HC_CACHE}" remote add origin https://github.com/kevintngo/handcraft.git
   git -C "${HC_CACHE}" sparse-checkout set library retarget tools
-else
-  git -C "${HC_CACHE}" pull --ff-only
 fi
-npm --prefix "${HC_CACHE}" ci --omit=dev
+if [ "$(git -C "${HC_CACHE}" rev-parse HEAD 2>/dev/null || true)" != "${HC_COMMIT}" ]; then
+  git -C "${HC_CACHE}" fetch --depth 1 --filter=blob:none origin "${HC_COMMIT}"
+  git -C "${HC_CACHE}" checkout --detach FETCH_HEAD
+fi
+[ "$(git -C "${HC_CACHE}" rev-parse HEAD)" = "${HC_COMMIT}" ] || { echo "Handcraft commit mismatch" >&2; exit 1; }
+npm --prefix "${HC_CACHE}" ci --omit=dev --ignore-scripts
 ```
 
 ### Windows (PowerShell)
 ```powershell
 $HcCache = Join-Path $env:LOCALAPPDATA "handcraft"
+$HcCommit = "af2c578e6489afe88bf5dcc092a5da5cac11be68"
 if (-not (Test-Path (Join-Path $HcCache ".git"))) {
-  git clone --depth 1 --filter=blob:none --sparse https://github.com/kevintngo/handcraft.git $HcCache
+  New-Item -ItemType Directory -Force -Path $HcCache | Out-Null
+  git -C $HcCache init -q
+  git -C $HcCache remote add origin https://github.com/kevintngo/handcraft.git
   git -C $HcCache sparse-checkout set library retarget tools
-} else {
-  git -C $HcCache pull --ff-only
 }
-npm --prefix $HcCache ci --omit=dev
+$CurrentHead = (git -C $HcCache rev-parse HEAD 2>$null)
+if ($CurrentHead -ne $HcCommit) {
+  git -C $HcCache fetch --depth 1 --filter=blob:none origin $HcCommit
+  git -C $HcCache checkout --detach FETCH_HEAD
+}
+if ((git -C $HcCache rev-parse HEAD) -ne $HcCommit) { throw "Handcraft commit mismatch" }
+npm --prefix $HcCache ci --omit=dev --ignore-scripts
 ```
+
+To upgrade Handcraft later, review the upstream diff first, then bump `HC_COMMIT` / `$HcCommit` to the new reviewed 40-character SHA instead of running `git pull`.
 
 ### Unreal Engine 5 Native Plugin / FBX Sources (Optional)
 - **UE 5.9 native content plugin** (`unreal/Plugins/Handcraft`, ~197 MB):
