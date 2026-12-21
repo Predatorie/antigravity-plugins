@@ -5,7 +5,7 @@ Antigravity plugin for the [OpenGame Game UI Database](https://opengame.io/gui) 
 ## Included
 
 - **Remote MCP server (`mcp_config.json`)**: Connects over Streamable HTTP to `https://gui.opengame.io/mcp` with no API key required. Exposes `search_screens`, `search_sets`, `get_set`, `get_screen`, `get_gameplay_video`, `get_my_library`, and `list_types` under Antigravity's `opengame-gui_opengame-gui` server namespace.
-- **Skill (`skills/opengame-gui/SKILL.md`)**: Guides the agent through MCP screen inspection, `opengame gui` CLI downloads, REST API fallbacks, visual-reference rules, and saved-library access.
+- **Skill (`skills/opengame-gui/SKILL.md`)**: Guides the agent to fetch screens via MCP (`get_screen`) and display every selected image directly inside Antigravity in a visual carousel/gallery Markdown artifact, plus `opengame gui` CLI downloads, REST API fallbacks, visual-reference rules, and saved-library access.
 
 ## Optional CLI (`@opengamehq/cli` >= `0.13.32`)
 
