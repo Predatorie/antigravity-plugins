@@ -1,0 +1,13 @@
+{
+  "name": "opengame-gui",
+  "displayName": "OpenGame Game UI (GUI)",
+  "version": "1.0.0",
+  "description": "Connects Antigravity to the OpenGame Game UI Database (15,000+ 1080p game UI screens and gameplay clips across 1,500+ sets) via remote MCP, CLI, and REST API.",
+  "homepage": "https://opengame.io/gui",
+  "repository": "https://github.com/opengamehq/game-ui-database",
+  "suggestedPrompts": [
+    "Find pixel-art RPG HUD and inventory UI references using OpenGame Game UI",
+    "Search complete UI sets for a top-down action adventure and inspect the map and pause screens",
+    "Download a complete UI reference set and gameplay clip with opengame gui get"
+  ]
+}
