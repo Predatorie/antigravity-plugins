@@ -1,6 +1,6 @@
 ---
 name: opengame-gui
-description: Search, visually inspect, and download game UI reference screens, complete UI sets, and gameplay clips from the OpenGame Game UI Database (opengame.io/gui) using the opengame-gui MCP server, the opengame gui CLI, or the public JSON API. Use when designing or reviewing any game UI screen (title screen, main menu, HUD, inventory, map, shop, loadout, skill tree, dialogue, settings, pause, results) in any engine (MonoGame, Redot, Godot, Three.js, Unreal, Unity, GameMaker), or when the user mentions OpenGame Game UI, opengame.io/gui, gui.opengame.io, or opengame gui.
+description: Search, visually inspect, display in-app, and download game UI reference screens, complete UI sets, and gameplay clips from the OpenGame Game UI Database (opengame.io/gui) using the opengame-gui MCP server, the opengame gui CLI, or the public JSON API. Always displays every selected screen directly inside Antigravity in a visual carousel/gallery Markdown artifact. Use when designing or reviewing any game UI screen (title screen, main menu, HUD, inventory, map, shop, loadout, skill tree, dialogue, settings, pause, results) in any engine (MonoGame, Redot, Godot, Three.js, Unreal, Unity, GameMaker), or when the user mentions OpenGame Game UI, OpenGame GUI, opengame.io/gui, gui.opengame.io, or opengame gui.
 ---
 
 # OpenGame Game UI (GUI)
@@ -23,12 +23,18 @@ This plugin connects the remote Streamable HTTP MCP server at `https://gui.openg
 | `get_gameplay_video` | Get the `1080p`, `720p`, `480p` preview, and poster URLs for a set's 6-second gameplay clip. |
 | `get_my_library` | Read sets and screens the user saved on `opengame.io/gui` (requires a read-scoped OpenGame token in the server's `Authorization: Bearer <token>` header). |
 
-### MCP workflow
+### MCP workflow (Always Show Images In-App)
 
-1. Call `search_screens` (for a single screen) or `search_sets` (for a full UI theme/framework) with relevant filters.
+Whenever the user asks to pull, browse, or compare OpenGame GUI references, **always display the actual images inside Antigravity** so the user never has to leave the app to inspect them:
+
+1. Call `search_screens` (for specific screen types) or `search_sets` (for distinct game UI sets, then `get_set` to pick the best representative screen per set) with the requested filters.
 2. If a filter comes back in `not_understood`, re-run using the returned `did_you_mean` value (or call `list_types` first).
-3. Always call `get_screen` on your top `2-3` candidates so you visually inspect the real layout before writing UI specs or code.
-4. When presenting references to the user, include the `page` URL so they can browse it, and the `image` URL (`1920px`) when they want the full file.
+3. Call `get_screen` (`include_image: true`, the default) for **every** screen you are presenting so each image is downloaded locally and visually inspected.
+4. Copy the downloaded `.webp` files from the tool output paths into `<Artifact Directory Path>/opengame_gui_refs/` with clean numbered filenames (e.g., `01-<set-slug>.webp`). Only embed files located inside `<Artifact Directory Path>`, using forward slashes in embedded paths on Windows.
+5. Create a `UserFacing: true` (`RequestFeedback: false`) Markdown artifact in `<Artifact Directory Path>` (for example `<Artifact Directory Path>/opengame_gui_references.md`) containing:
+   - A `carousel` block at the top with all selected screens (`![caption](/absolute/path)`), and
+   - A numbered gallery below showing every screen embedded at its absolute path alongside its title, set slug, inspiration, `page` URL, and `1920px` `image` URL.
+6. Point the user directly to the Markdown artifact in a brief reply without re-summarizing every entry.
 
 ## 2. CLI Downloads (`opengame gui`)
 
