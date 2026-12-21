@@ -10,6 +10,7 @@ This repository bundles open-source agent skills and tools from the following up
 | `design-craft` | `unslop` | https://github.com/heydamir/unslop | Damir Sokolovsky (`@heydamir`) | CC-BY-4.0 |
 | `design-craft` | `motion-design` | https://github.com/LottieFiles/motion-design-skill | LottieFiles | MIT |
 | `design-craft` | `emil-design-eng`, `animate`, `choreograph`, `review-animations`, `mobile-native`, `fix-layout-shift`, `learn-taste` | https://github.com/emilkowalski/skills | Emil Kowalski (`@emilkowalski`) | MIT |
+| `opengame-gui` | Remote MCP server (`https://gui.opengame.io/mcp`), CLI (`@opengamehq/cli` `gui`), and OpenGame Game UI Database integration | https://github.com/opengamehq/game-ui-database | OpenGame (`opengame.io`) | Free to use (no resale or repackaging of raw images/clips; see upstream `LICENSE.md`) |
 
 ## Attribution Note (`unslop`)
 

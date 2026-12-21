@@ -82,6 +82,11 @@ Cyberpunk 2077 and Marvel's Spider-Man 2.
      `art-bible.md` are the only docs that design mode creates.
    - [`ui-2d.md`](ui-2d.md). For a 3D game, use only its "Text size on a
      handheld" and "Engine parts" sections.
+   - When the `opengame-gui` MCP server is enabled (or `opengame gui` CLI is
+     installed), inspect 2-3 reference screens for the target genre, art style,
+     and screen type (`search_screens` / `search_sets` + `get_screen`) before
+     drafting layout hierarchy. Use them strictly as visual direction per
+     `visual-references.md` (never copy literal text, names, or icons).
 3. **Write the spec.** For the framework, read [`framework.md`](framework.md)
    and write its eight sections. For a screen spec, read
    [`screen-spec.md`](screen-spec.md) and write its five parts.

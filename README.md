@@ -27,6 +27,12 @@ Core game and application development workflow with zero symlinks:
 ### 4. `neon-orchestrator-hydrogen-workers` (Keep On)
 Planner-orchestrator routing rule: keeps Gemini 4 Neon as planner/coordinator and pins parallel `/swarm` workers to Hydrogen (or `flash` for subagents).
 
+### 5. `opengame-gui` (Keep On)
+Connects Antigravity to the [OpenGame Game UI Database](https://opengame.io/gui) (`15,000+` `1920x1080` game UI screens and 6-second gameplay clips across `1,500+` complete sets, free with no API key):
+* Bundles a cross-platform remote Streamable HTTP MCP server (`https://gui.opengame.io/mcp`) exposing `search_screens`, `search_sets`, `get_set`, `get_screen`, `get_gameplay_video`, `get_my_library`, and `list_types` — works identically across **macOS**, **Linux**, and **Windows** on `git pull`.
+* Includes the `/opengame-gui` skill for MCP visual reference inspection, `opengame gui` CLI downloads (`npm install -g @opengamehq/cli@latest`, `>= 0.13.32`), public REST API fallbacks, and visual-reference/license guardrails.
+* Independent from the default-off browser-only `opengame` plugin so it stays available for desktop MonoGame, Redot, Godot, Unreal, and Unity projects too (also referenced by `/aaa-game-director` Step 2).
+
 ---
 
 ## Setup on Any Machine
