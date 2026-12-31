@@ -1,6 +1,6 @@
 ---
 name: aaa-game-director
-description: Production game design spec at AAA depth, written to doc/design/<topic>.md (design mode), or a pass that captures a built game, reviews it as a studio team, builds the changes and gates them on measured checks and the user's sign-off (pass mode; formerly /aaa-game-design-director). Use when raising a built game's look, juice and sound to AAA level, or when designing or reviewing a game's core loop, its art direction or art bible, its juice and game feel, its sound design and music, its mechanics and systems in any genre (action, turn-based, horror, deduction, management, puzzle), enemy AI and encounters, level or play-space layout and pacing, a HUD/menu UI pass, a single game screen, or the game's UI theme (theme.md), and for the theme, framework and screen stages of /new-project. Does NOT trigger for combat balance numbers (combat-balance), or for UI in a non-game application (ui-design-direction.md covers that alone).
+description: Production game design spec at AAA depth, written to doc/design/<topic>.md (design mode), or a pass that captures a built game, reviews it as a studio team, builds the changes and gates them on measured checks and the user's sign-off (pass mode; formerly /aaa-game-design-director). Use when raising a built game's look, juice and sound to AAA level, or when designing or reviewing a game's core loop, engagement and replayability hooks (defeat screens, reward loops, choices, risk/reward), its art direction or art bible, its juice and game feel, its sound design and music, its mechanics and systems in any genre (action, turn-based, horror, deduction, management, puzzle), enemy AI and encounters, level or play-space layout and pacing, a HUD/menu UI pass, a single game screen, or the game's UI theme (theme.md), and for the theme, framework and screen stages of /new-project. Does NOT trigger for combat balance numbers (combat-balance), or for UI in a non-game application (ui-design-direction.md covers that alone).
 ---
 
 # AAA Game Director
@@ -141,6 +141,7 @@ Cyberpunk 2077 and Marvel's Spider-Man 2.
 - `image-prompts`: prompts for new art that the user makes. The art
   bible's asset sources point to it.
 - `combat-balance`: the combat numbers, as Done when says.
+- [`mechanics-hooks.md`](mechanics-hooks.md): engagement hooks and failure-mode checks for core loops, choices, defeat screens, pacing, and replayability (audit first, propose 1–3 fitting hooks).
 
 ## UI and HUD rules
 
