@@ -110,6 +110,8 @@ Confirm:
 - `game-studio` rules (`engineering-standards.md`, `game-build-isolation.md`, `pixel-art-pipeline.md`, `aaa-screen-quality-bar.md`, `store-pages.md`, `no-secrets-in-git.md`) load from `synced-plugins/game-studio/rules/` with no local duplicates, and `opengame` + `design-craft` default to off unless toggled on.
 
 ## What I did this session
+- **Original Studio Mechanics & Engagement Hooks (`2026-12-31`):**
+  - Added original `game-studio/skills/aaa-game-director/mechanics-hooks.md` (20 categorized engagement hooks with failure-mode checks, balance/juice cross-links, and the 4-step *audit first -> pick 1–3 -> check anti-patterns -> propose* workflow) and wired it into `aaa-game-director/{SKILL.md,framework.md}` and `spec-interview/SKILL.md`. Syncs automatically on `git pull` on Linux, macOS, and Windows (no extra CLI or setup step needed).
 - **OpenGame Game UI (`opengame-gui`) Cross-Platform Plugin (`2026-12-21`):**
   - Created standalone synced plugin `opengame-gui/` (`plugin.json`, `mcp_config.json`, `README.md`, `skills/opengame-gui/SKILL.md`) connecting Antigravity over Streamable HTTP to `https://gui.opengame.io/mcp` (free, no API key required, 7 tools: `search_screens`, `search_sets`, `get_set`, `get_screen`, `get_gameplay_video`, `get_my_library`, `list_types`).
   - Documented the MCP visual-inspection workflow (`search_screens`/`search_sets` + `get_screen`), `opengame gui` CLI download commands (`search`, `sets`, `set`, `types`, `videos`, `get`, `library`), public REST API fallback (`https://gui.opengame.io/v1/*`), and `visual-references.md` + upstream license guardrails in `opengame-gui/skills/opengame-gui/SKILL.md`.
@@ -132,9 +134,10 @@ Confirm:
 - **Single owner per rule:** `game-build-isolation.md`, `engineering-standards.md`, `pixel-art-pipeline.md`, and `visual-references.md` hold the studio defaults so both existing and newly scaffolded projects inherit them automatically on `git pull`.
 
 ## Files & pointers
-- Touched in this update (`2026-12-21`): `opengame-gui/{plugin.json,mcp_config.json,README.md,skills/opengame-gui/SKILL.md}`, `game-studio/skills/aaa-game-director/SKILL.md`, `README.md`, `THIRD_PARTY_LICENSES.md`, `doc/handoffs/mick.md`
+- Touched in this update (`2026-12-31`): `game-studio/skills/aaa-game-director/{mechanics-hooks.md,SKILL.md,framework.md}`, `game-studio/skills/spec-interview/SKILL.md`, `README.md`, `doc/handoffs/mick.md`
+- Touched in the `2026-12-21` update: `opengame-gui/{plugin.json,mcp_config.json,README.md,skills/opengame-gui/SKILL.md}`, `game-studio/skills/aaa-game-director/SKILL.md`, `README.md`, `THIRD_PARTY_LICENSES.md`, `doc/handoffs/mick.md`
 - Touched in the `2026-12-20` update: `README.md`, `doc/handoffs/mick.md`, `opengame/plugin.json`, `design-craft/{plugin.json,skills/design-taste-frontend/references/gate.md}`, `game-studio/{plugin.json,agents/code-reviewer.md,rules/*,references/*,scripts/pad_scan.py,skills/**}`
 - Start at: `doc/handoffs/mick.md`, `README.md`, and `opengame-gui/README.md`
 
 ---
-_Updated on 2026-12-21._
+_Updated on 2026-12-31._

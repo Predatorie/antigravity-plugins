@@ -24,7 +24,8 @@ values too.
 ### 2. Mechanics and systems
 These bullets fit an action game. Read [`genres.md`](genres.md) first: it
 locks the genre, and for another genre it says which bullets stay and what
-replaces the others.
+replaces the others. When diagnosing loop tension, reward cadence, defeat-screen
+retry, or replayability hooks, read [`mechanics-hooks.md`](mechanics-hooks.md).
 
 - **Movement kinematics:** velocity curves, acceleration and deceleration,
   jump arcs (apex height, time to apex, gravity scale on fall), coyote time,
