@@ -156,6 +156,10 @@ invoking the skill), state the team and ask once before step 4.
 
 - Every claim in the report cites a capture, a measured number or a file
   line. A model's "looks good" is a flag, not a pass.
+- On a first-playable or pre-release pass, run the genre-matching Stage 3
+  checks from `game-studio/references/game-checks.md` (design falsification,
+  playtest hygiene, colorless readability, locked-action & copy clarity) and
+  record each unexecuted check honestly as `untested` in `report.md`.
 - New effects get their toggle or slider (when the settings screen has no
   room, the toggle joins the nearest group, or goes on the asks list). When
   the game supports a pad, new screens pass the pad audit and `pad_scan.py`

@@ -143,6 +143,7 @@ Cyberpunk 2077 and Marvel's Spider-Man 2.
 - `combat-balance`: the combat numbers, as Done when says.
 - [`mechanics-hooks.md`](mechanics-hooks.md): engagement hooks and failure-mode checks for core loops, choices, defeat screens, pacing, and replayability (audit first, propose 1–3 fitting hooks).
 - `game-studio/references/3d-optimization.md`: 3D mesh/rig/LOD/draw-call/compression budgets and profile-first gates for 3D projects (skip on 2D games).
+- `game-studio/references/game-checks.md`: 50 empirical postmortem-backed verification checks (CC BY 4.0) split across spec scope, technical invariants, first-playable design/UX audits, and store-asset validation.
 
 ## UI and HUD rules
 

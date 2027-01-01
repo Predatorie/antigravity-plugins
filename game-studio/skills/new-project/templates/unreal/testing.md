@@ -33,6 +33,16 @@ controller.
 | Game HUD | | | | |
 | Inventory | | | | |
 
+## Game technical & tooling invariants
+
+Before a playable milestone or release, verify the applicable game checks from
+`game-studio/references/game-checks.md` (Stage 2) and mark any inapplicable item `N/A`
+or `untested`:
+- **Saves (`019`, `020`):** saving succeeds with network/telemetry offline; previous save versions load or fall back safely.
+- **Simulation (`024`, `025`, `026`):** deterministic seed replay (if procedural), frame-rate-independent physics parity (`30`/`60`/`144+` fps), and no fast-projectile wall tunneling.
+- **Runtime & input (`021`, `022`, `023`):** busiest scene profiled on minimum spec (p99/1% low), input survives device hot-swap, and clean-machine build passes.
+- **Tuning & debug (`047`, `050`):** balance data tunes without rebuilding code; dev-only active-frame hitbox/hurtbox overlay toggles cleanly.
+
 ## Rules
 
 - All tests pass before each commit. Run them from the command line, not only in the
