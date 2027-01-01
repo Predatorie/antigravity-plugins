@@ -86,9 +86,11 @@ comfort limits and the accessibility settings table.
   write-up; link to it.
 - **Component structures:** state machines, class or component layout, and
   UI trees in the format chosen in step 1.
-- **Budgets:** the target frame rate for each platform, and the most AI
-  agents active at one time. Frame data stays in ticks of 1/60 s at every
-  frame rate. The UI budgets are under Display in `theme.md`.
+- **Budgets:** the target frame rate (median and p99/1% low) for each platform,
+  and the most AI agents active at one time. Frame data stays in ticks of 1/60 s
+  at every frame rate. The UI budgets are under Display in `theme.md`. For 3D
+  projects, set triangle, LOD, bone, draw-call, and compression budgets from
+  `game-studio/references/3d-optimization.md`.
 
 ### 6. Art direction
 Read [`art-direction.md`](art-direction.md). Write or audit the game's

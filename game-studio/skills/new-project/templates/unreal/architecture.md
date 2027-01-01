@@ -16,6 +16,7 @@ real code exists, run `/architect-analysis` to refresh this starter stub with a
 
 - Package release builds from the command line with one script, so each build is the
   same. Test each package on its platform; a play-in-editor run is not proof.
+- Follow `game-studio/references/3d-optimization.md` for skeletal mesh/bone budgets, texture baking/atlasing, HISM instancing, and p99 profiling (accounting for Nanite on static opaque meshes).
 - Use Git LFS for `.uasset` and `.umap` files and other large binaries. Keep `Binaries/`,
   `Intermediate/`, `Saved/` and `DerivedDataCache/` out of git.
 

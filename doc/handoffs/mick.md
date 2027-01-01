@@ -1,4 +1,4 @@
-# Handoff - mick - 2026-12-21
+# Handoff - mick - 2027-01-01
 Sync the new `opengame-gui` plugin (OpenGame Game UI Database remote MCP server + `/opengame-gui` skill + `@opengamehq/cli` `gui` CLI) and `/aaa-game-director` UI reference hook from **macOS** to **Linux** and **Windows**, on top of the `2026-12-20` streamlined pure-Antigravity audit cleanup (`opengame` and `design-craft` disabled by default, 8 migrated `game-studio/` refs/scripts, leaner always-on guardrails).
 
 macOS is already configured and verified for `opengame-gui` (`@opengamehq/cli` `0.13.32`, live `opengame gui types --json`, live Streamable HTTP MCP probe at `https://gui.opengame.io/mcp`, live Antigravity `GetAllPlugins` showing `opengame-gui` enabled with MCP server `opengame-gui_opengame-gui`, and live `call_mcp_tool` `list_types` returning 1,574 sets / 15,112 screens).
@@ -110,6 +110,8 @@ Confirm:
 - `game-studio` rules (`engineering-standards.md`, `game-build-isolation.md`, `pixel-art-pipeline.md`, `aaa-screen-quality-bar.md`, `store-pages.md`, `no-secrets-in-git.md`) load from `synced-plugins/game-studio/rules/` with no local duplicates, and `opengame` + `design-craft` default to off unless toggled on.
 
 ## What I did this session
+- **3D Asset & Runtime Optimization Reference (`2027-01-01`):**
+  - Added original `game-studio/references/3d-optimization.md` (triangle/decimation budgets, quad retopology, LOD chains/impostors, Normal+AO+curvature baking, texture atlasing, GPU instancing, occlusion/portals, hero-vs-NPC bone budgets paired with `/hand-animations`, KTX2+Meshopt compression, and p99 profile-first gates with UE5 Nanite caveats) and wired pointers into `aaa-game-director/{SKILL.md,framework.md}`, `hand-animations/SKILL.md`, and `/new-project` 3D templates (`godot-gdscript`, `godot-csharp`, `unreal`). Zero always-on bloat on 2D projects; syncs automatically on `git pull`.
 - **Original Studio Mechanics & Engagement Hooks (`2026-12-31`):**
   - Added original `game-studio/skills/aaa-game-director/mechanics-hooks.md` (20 categorized engagement hooks with failure-mode checks, balance/juice cross-links, and the 4-step *audit first -> pick 1–3 -> check anti-patterns -> propose* workflow) and wired it into `aaa-game-director/{SKILL.md,framework.md}` and `spec-interview/SKILL.md`. Syncs automatically on `git pull` on Linux, macOS, and Windows (no extra CLI or setup step needed).
 - **OpenGame Game UI (`opengame-gui`) Cross-Platform Plugin (`2026-12-21`):**
@@ -134,10 +136,11 @@ Confirm:
 - **Single owner per rule:** `game-build-isolation.md`, `engineering-standards.md`, `pixel-art-pipeline.md`, and `visual-references.md` hold the studio defaults so both existing and newly scaffolded projects inherit them automatically on `git pull`.
 
 ## Files & pointers
-- Touched in this update (`2026-12-31`): `game-studio/skills/aaa-game-director/{mechanics-hooks.md,SKILL.md,framework.md}`, `game-studio/skills/spec-interview/SKILL.md`, `README.md`, `doc/handoffs/mick.md`
+- Touched in this update (`2027-01-01`): `game-studio/references/3d-optimization.md`, `game-studio/skills/aaa-game-director/{SKILL.md,framework.md}`, `game-studio/skills/hand-animations/SKILL.md`, `game-studio/skills/new-project/templates/{godot-gdscript,godot-csharp,unreal}/architecture.md`, `README.md`, `doc/handoffs/mick.md`
+- Touched in the `2026-12-31` update: `game-studio/skills/aaa-game-director/{mechanics-hooks.md,SKILL.md,framework.md}`, `game-studio/skills/spec-interview/SKILL.md`, `README.md`, `doc/handoffs/mick.md`
 - Touched in the `2026-12-21` update: `opengame-gui/{plugin.json,mcp_config.json,README.md,skills/opengame-gui/SKILL.md}`, `game-studio/skills/aaa-game-director/SKILL.md`, `README.md`, `THIRD_PARTY_LICENSES.md`, `doc/handoffs/mick.md`
 - Touched in the `2026-12-20` update: `README.md`, `doc/handoffs/mick.md`, `opengame/plugin.json`, `design-craft/{plugin.json,skills/design-taste-frontend/references/gate.md}`, `game-studio/{plugin.json,agents/code-reviewer.md,rules/*,references/*,scripts/pad_scan.py,skills/**}`
 - Start at: `doc/handoffs/mick.md`, `README.md`, and `opengame-gui/README.md`
 
 ---
-_Updated on 2026-12-31._
+_Updated on 2027-01-01._

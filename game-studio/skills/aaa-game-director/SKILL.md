@@ -142,6 +142,7 @@ Cyberpunk 2077 and Marvel's Spider-Man 2.
   bible's asset sources point to it.
 - `combat-balance`: the combat numbers, as Done when says.
 - [`mechanics-hooks.md`](mechanics-hooks.md): engagement hooks and failure-mode checks for core loops, choices, defeat screens, pacing, and replayability (audit first, propose 1–3 fitting hooks).
+- `game-studio/references/3d-optimization.md`: 3D mesh/rig/LOD/draw-call/compression budgets and profile-first gates for 3D projects (skip on 2D games).
 
 ## UI and HUD rules
 
