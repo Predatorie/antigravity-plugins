@@ -16,6 +16,7 @@ real code exists, run `/architect-analysis` to refresh this starter stub with a
 
 Export from the editor with one export preset per platform, kept in version control.
 Test each exported build on its platform before a release; an editor run is not proof.
+For 3D projects, follow `game-studio/references/3d-optimization.md` for mesh/LOD/bone budgets, `MultiMeshInstance3D` instancing, occlusion baking, and profiling.
 
 A Redot game here ships on Steam. Set up the Steam layer, its export presets and
 `{{DOCROOT}}/steam.md` with `/redot-steam new` (the procedure is in

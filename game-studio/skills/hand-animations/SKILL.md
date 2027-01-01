@@ -120,7 +120,8 @@ node (Join-Path $HcCache "tools\retarget.mjs") `
 - `--map <mapping.json>`: Custom bone mapping JSON if your rig uses non-standard finger names. Canonical source joints in `library/bindings.json` are `hand_l`/`hand_r` plus `index_01..03`, `middle_01..03`, `ring_01..03`, `pinky_01..03`, and `thumb_01..03` (suffixed `_l` / `_r`).
 - `--keep-rest`: Preserve the target rig's per-joint finger rest pose (still aligns the palm frame) instead of aligning each finger bone's rest axes to the source rig.
 - `--raw`: Disable skinned-mesh finger self-collision and interpenetration fitting (`retarget/fit.js`).
-- **Input GLB preconditions:** `retarget/glb.js` expects an uncompressed `.glb` with embedded buffers/images (rejects Draco/Meshopt/BasisU `extensionsRequired`). Decompress or re-export uncompressed before retargeting, then re-compress for shipping if needed.
+- **Input GLB preconditions:** `retarget/glb.js` expects an uncompressed `.glb` with embedded buffers/images (rejects Draco/Meshopt/BasisU `extensionsRequired`). Decompress or re-export uncompressed before retargeting; re-compress with KTX2 + Meshopt only for runtime-GLB targets (Three.js/web), and import uncompressed into Redot/Godot 4 or UE5 per `game-studio/references/3d-optimization.md`.
+- **Rig bone budgets:** Reserve full finger chains (`<= 75` bones) for hero/first-person rigs where hand clips are visible; strip finger bones on distant NPCs (`<= 40` bones) per `game-studio/references/3d-optimization.md`.
 - **New file guard:** `tools/retarget.mjs` writes with `wx` and refuses to overwrite `--out` or `--target`. Delete any stale output `.glb` before re-running.
 
 ## 4. Engine Layering (Keep Arm IK Separate)
