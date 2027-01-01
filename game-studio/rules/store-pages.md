@@ -40,3 +40,12 @@ Report the file's full path when the copy is ready.
 
 - **Reuse artwork already stored on Steam:** Do not re-create announcement cover (`800x450`) or header (`1920x622`) images for an update announcement when usable artwork is already stored in the app's Steamworks media library. Generate new announcement images only when the user explicitly asks for new artwork or when no announcement artwork exists on Steam yet.
 - **Localization CSV and field limits:** Provide the Steamworks Localization Import CSV (`language,body,subtitle,summary,title` matching Steam's exported template) alongside the HTML backup, keeping `title <= 80`, `subtitle <= 120`, and `summary <= 180` characters in every language.
+## Empirical Store-Asset Validation (`game-checks.md` `009`–`014`)
+
+Before finalizing Steam store assets or trailers, run these 6 viewer checks (mark unrun human tests `untested` rather than guessing):
+- **5-second stranger capsule test (`009`):** Show the capsule for `5` seconds, hide it, and verify a viewer can state what the player actually does.
+- **Muted silent-clip readability (`010`):** Mute a gameplay clip with captions hidden and pause on `3` frames to confirm player action and world effect remain visible together.
+- **Trailer-to-playable promise timer (`011`):** Time a fresh save until the player performs the action in the trailer's opening shot; shorten long preambles that hide the hook.
+- **Blind peer screenshot test (`012`):** Mix one unbranded screenshot with `4` genre peers and verify a distinctive visual cue makes your game recognizable.
+- **Clip-to-demo tap count (`013`):** Follow a social clip on mobile to the store page or demo and cut extra link hops or hesitations.
+- **Genre-fan pitch check (`014`):** Test the short pitch on `3` genre fans and verify their expectations match the core moment-to-moment verb.

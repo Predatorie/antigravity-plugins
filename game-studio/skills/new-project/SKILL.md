@@ -62,7 +62,8 @@ Otherwise invoke `/spec-interview` with this brief as its args:
 
 > *<name>, a <stack> game targeting <platforms>. Write the spec to <docroot>/spec.md. For the Design direction
 > section, point to <docroot>/theme.md, which owns the theme, and do not repeat it. Probe core-loop and
-> return-session retention hooks (1–3 fitting options from `mechanics-hooks.md`, or `N/A`).*
+> return-session retention hooks (1–3 fitting options from `mechanics-hooks.md`, or `N/A`) plus the 5
+> Day-1 scope/assumption checks (`039`, `015`, `018`, `041`/`044`, `043`) from `game-checks.md`.*
 
 `/spec-interview` ends with "Stop". In this skill, that stop ends only the interview:
 after it writes the spec, go back to this file and do step 3 in the same turn. When it
