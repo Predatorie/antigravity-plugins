@@ -65,3 +65,25 @@ Read this from [`SKILL.md`](SKILL.md) or [`framework.md`](framework.md) when des
   - *Failure mode:* Single-purpose "keys" that only open matching doors and add nothing to core play.
 - **Global Systemic Rule Collisions.** Encode consistent element/physics rules across every actor and prop (player, enemies, terrain) rather than one-off scripted triggers, and connect each new system to at least two existing rules.
   - *Failure mode:* Patching out clever, fair player solutions to force one designer-intended script.
+## 6. Meta-Progression & Return-Session Hooks (Paid Indie / Steam-Safe)
+
+Use these hooks when designing the **Meta loop** (`framework.md` Section 1) or probing retention in `/spec-interview`. Pick at most 1 to 3 that fit the genre; mark `N/A` for tight linear or narrative games.
+
+- **Session-Boundary Goal Framing ("Almost There").** Surface the nearest unfinished meta-unlock, mastery bar, or trophy (`80–95%` complete) on results and hub screens so the next session can open with a quick, loudly celebrated finish ([`juice.md`](juice.md)).
+  - *Failure mode:* Artificially throttling XP/drops to force fake 92% teases, or teasing three sessions in a row without payoff.
+- **Fail-Forward Meta Carryover.** On defeat, let players keep a tuned fraction (typically `25–35%`) of run meta-currency or unlock progress, show exact distance to the next unlock on the defeat screen, and make the next run visibly stronger. Defer concrete rates and caps to `/combat-balance`.
+  - *Failure mode:* Keeping `100%` of run rewards on failure (erases the stakes of winning) or keeping `0%` in a high-attrition roguelite.
+- **Silhouette Collection / Compendium ("The Missing One").** Display unowned enemies, relics, cards, or trophies as crisp silhouettes, label where each missing entry is found or earned, and award a clear completion milestone or set bonus.
+  - *Failure mode:* Pure-RNG or permanently missable holes that turn collection curiosity into frustration.
+- **Segmented Progress Map With Visible Horizon.** Show progression across discrete lit nodes or tiles (campaign stages, act maps, era timelines, hub wings) with a short first leg and an always-visible destination and reward preview on the horizon ([`screen-spec.md`](screen-spec.md), `theme.md`).
+  - *Failure mode:* An endless, featureless road with no visible milestone or boss horizon.
+- **Visible Bad-Luck Protection (Pity Floor).** For non-monetized in-game RNG (rare drops, shop rerolls, boss relics), guarantee the desired tier within `N` tries, **display the counter visibly**, and celebrate the guaranteed drop cleanly.
+  - *Failure mode:* Hiding the pity counter (an invisible floor feels identical to broken RNG) or tying randomized drops to real-money payments.
+- **Friends & `±1` Around-You Leaderboards.** Prioritize narrow social comparisons (Steam Friends plus `1` rank above and `1` below via Steamworks `Friends` / `GlobalAroundUser`, or local personal-best splits) on results screens instead of anonymous global rank `#48,291`.
+  - *Failure mode:* Dumping players into an unachievable global board full of strangers or sending intrusive push-style nag prompts.
+
+### Genre-Gated Optional Hooks (Paid-Steam Guardrails)
+
+- **Between-Run / In-Game Ripening (Sims, Management, Cozy Only).** Let planted crops, crafting orders, or expeditions mature across in-game days or `1–2` completed runs with zero rot/decay punishment for returning late. *Never* lock core progression behind real-world wall-clock wait timers (`8–12h`) in a paid Steam game.
+- **Deterministic Daily / Weekly Seed Mode (Optional Replayability).** Offer an opt-in rotating seeded challenge (*Slay the Spire* / *Spelunky* style) with a clear timer and participation credit. *Never* lock permanent gameplay content behind real-world FOMO expiry windows that punish offline or Steam Deck play.
+- **Returning-Player Recap ("Welcome Back").** After a long gap or game update, greet returning players with a non-blocking objective/loadout reminder and concise *What's New* highlights — never a lecture or penalty. Restrict capped offline/rested loot bonuses strictly to idle or sim genres so absence is never more profitable than playing.

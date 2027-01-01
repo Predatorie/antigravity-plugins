@@ -61,7 +61,8 @@ move it to `<docroot>/spec.md` and record it as moved.
 Otherwise invoke `/spec-interview` with this brief as its args:
 
 > *<name>, a <stack> game targeting <platforms>. Write the spec to <docroot>/spec.md. For the Design direction
-> section, point to <docroot>/theme.md, which owns the theme, and do not repeat it.*
+> section, point to <docroot>/theme.md, which owns the theme, and do not repeat it. Probe core-loop and
+> return-session retention hooks (1–3 fitting options from `mechanics-hooks.md`, or `N/A`).*
 
 `/spec-interview` ends with "Stop". In this skill, that stop ends only the interview:
 after it writes the spec, go back to this file and do step 3 in the same turn. When it
@@ -96,7 +97,7 @@ every rule of a stage is in that stage's own skill. Offer the stages in this ord
 | --- | --- | --- | --- | --- |
 | Theme pass | `/aaa-game-director` | `spec.md` exists | `<docroot>/theme.md` | *design - The theme only: fill `<docroot>/theme.md` for <name> from `<docroot>/spec.md`. Lock mandatory padding, margin, and breathing-room floors for every panel, HUD scrim, toast, card, modal, and nested frame (no exceptions). Lock uniform left-to-right pane flow with 16 px scrollbar gutters, and same-scale localized heading font parity across all target scripts. Lock sharp, crisp, optically aligned icons using the asset clean-up and normalization process in `<docroot>/art-bible.md` (single-pass normalization, `6-8%` transparent bleed padding on smooth/painted icons, clean alpha borders, and the right filtering for the art style: linear mipmaps and antialiased shapes for smooth/painted UI; integer nearest-neighbor for pixel art). The stack is <stack>.* |
 | Style anchor | `image-generator` (Nano Banana) | `theme.md` exists | `<docroot>/art/style-anchor.png` | Generate one master style-anchor concept image for `<name>` strictly matching `<docroot>/theme.md` palette, lighting, and mood, and save it to `<docroot>/art/style-anchor.png` (keep `<docroot>/art/` documentation-only; copy any runtime backdrop such as `title_backdrop.png` into `assets/art/` inside a declared shipping root). |
-| Design framework | `/aaa-game-director` | `spec.md` exists | `<docroot>/design/<kebab-name>.md` | *design - Write the design framework for <name> from `<docroot>/spec.md`. The stack is <stack>. Section 3: the first level or play space only. Section 4: the whole game.* |
+| Design framework | `/aaa-game-director` | `spec.md` exists | `<docroot>/design/<kebab-name>.md` | *design - Write the design framework for <name> from `<docroot>/spec.md`. The stack is <stack>. Section 1 Meta loop: pick 1–3 fitting return-session hooks from `mechanics-hooks.md` Section 6 (or mark `N/A`). Section 3: the first level or play space only. Section 4: the whole game.* |
 | Combat balance | `/combat-balance` | `spec.md` exists and the game has combat (see below) | `<docroot>/design/combat-balance.md` and its sheet | *Balance the combat of <name>.* Add *The project has no code yet.* when the engine project does not exist. |
 | First screen | `/aaa-game-director` | `spec.md` exists | One file in `<docroot>/design/` | *design - Write a screen spec for the <screen> of <name>. The stack is <stack>.* |
 | Localization | `/localize` | `<docroot>/localization.md` exists | The Target languages section of `<docroot>/localization.md` | *plan - <name> is a <stack> game with no strings yet.* |
