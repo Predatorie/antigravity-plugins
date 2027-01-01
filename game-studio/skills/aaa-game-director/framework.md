@@ -12,6 +12,10 @@ values too.
   Explore -> Engage -> Acquire -> Upgrade.
 - **Meta loop:** what the primary loop pays out (XP, currency, parts), what
   the long-term loop spends it on, and what that gives back to the next run.
+  Consult [`mechanics-hooks.md`](mechanics-hooks.md) Section 6 to pick 1–3
+  Steam-safe return-session hooks (fail-forward carryover, visible progress
+  map, silhouette compendium, visible pity floor, Friends `±1` leaderboard)
+  or mark `N/A` for linear/narrative games.
 - **Signature moment:** the one action the game is built around, how often
   it happens (in a minute for a fast action, in a session for a slow one),
   and the feedback of section 4 that marks it.

@@ -110,6 +110,9 @@ Confirm:
 - `game-studio` rules (`engineering-standards.md`, `game-build-isolation.md`, `pixel-art-pipeline.md`, `aaa-screen-quality-bar.md`, `store-pages.md`, `no-secrets-in-git.md`) load from `synced-plugins/game-studio/rules/` with no local duplicates, and `opengame` + `design-craft` default to off unless toggled on.
 
 ## What I did this session
+- **Steam-Safe Return-Session & Meta-Loop Hooks in `/new-project` (`2027-01-01`):**
+  - Extended `game-studio/skills/aaa-game-director/mechanics-hooks.md` with Section 6 (6 paid-Steam-safe retention hooks: Almost-There goal framing, Fail-Forward meta carryover, Silhouette Compendium, Segmented Progress Map, Visible Pity Floor, Friends `±1` Leaderboards, plus genre-gated guardrails for between-run ripening, optional daily/weekly seeds, and returning-player recaps).
+  - Wired retention/meta-loop prompts into `new-project/SKILL.md` (Step 2 `/spec-interview` brief & Step 4 Design Framework brief), `spec-interview/SKILL.md`, and `aaa-game-director/framework.md` Section 1 (`Meta loop`). Syncs automatically on `git pull`.
 - **3D Asset & Runtime Optimization Reference (`2027-01-01`):**
   - Added original `game-studio/references/3d-optimization.md` (triangle/decimation budgets, quad retopology, LOD chains/impostors, Normal+AO+curvature baking, texture atlasing, GPU instancing, occlusion/portals, hero-vs-NPC bone budgets paired with `/hand-animations`, KTX2+Meshopt compression, and p99 profile-first gates with UE5 Nanite caveats) and wired pointers into `aaa-game-director/{SKILL.md,framework.md}`, `hand-animations/SKILL.md`, and `/new-project` 3D templates (`godot-gdscript`, `godot-csharp`, `unreal`). Zero always-on bloat on 2D projects; syncs automatically on `git pull`.
 - **Original Studio Mechanics & Engagement Hooks (`2026-12-31`):**
@@ -136,7 +139,8 @@ Confirm:
 - **Single owner per rule:** `game-build-isolation.md`, `engineering-standards.md`, `pixel-art-pipeline.md`, and `visual-references.md` hold the studio defaults so both existing and newly scaffolded projects inherit them automatically on `git pull`.
 
 ## Files & pointers
-- Touched in this update (`2027-01-01`): `game-studio/references/3d-optimization.md`, `game-studio/skills/aaa-game-director/{SKILL.md,framework.md}`, `game-studio/skills/hand-animations/SKILL.md`, `game-studio/skills/new-project/templates/{godot-gdscript,godot-csharp,unreal}/architecture.md`, `README.md`, `doc/handoffs/mick.md`
+- Touched in this update (`2027-01-01` — retention hooks): `game-studio/skills/aaa-game-director/{mechanics-hooks.md,framework.md}`, `game-studio/skills/spec-interview/SKILL.md`, `game-studio/skills/new-project/SKILL.md`, `README.md`, `doc/handoffs/mick.md`
+- Touched in earlier `2027-01-01` update (3D optimization): `game-studio/references/3d-optimization.md`, `game-studio/skills/aaa-game-director/{SKILL.md,framework.md}`, `game-studio/skills/hand-animations/SKILL.md`, `game-studio/skills/new-project/templates/{godot-gdscript,godot-csharp,unreal}/architecture.md`, `README.md`, `doc/handoffs/mick.md`
 - Touched in the `2026-12-31` update: `game-studio/skills/aaa-game-director/{mechanics-hooks.md,SKILL.md,framework.md}`, `game-studio/skills/spec-interview/SKILL.md`, `README.md`, `doc/handoffs/mick.md`
 - Touched in the `2026-12-21` update: `opengame-gui/{plugin.json,mcp_config.json,README.md,skills/opengame-gui/SKILL.md}`, `game-studio/skills/aaa-game-director/SKILL.md`, `README.md`, `THIRD_PARTY_LICENSES.md`, `doc/handoffs/mick.md`
 - Touched in the `2026-12-20` update: `README.md`, `doc/handoffs/mick.md`, `opengame/plugin.json`, `design-craft/{plugin.json,skills/design-taste-frontend/references/gate.md}`, `game-studio/{plugin.json,agents/code-reviewer.md,rules/*,references/*,scripts/pad_scan.py,skills/**}`
